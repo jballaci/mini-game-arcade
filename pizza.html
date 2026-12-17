@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pizza shop rush</title>
+<meta name="claude:search" content="A pizza cooking game for kids. Hungry aliens come into your space pizza shop with orders; add sauce, cheese and the right toppings, bake the pizza in the oven and serve it before the customer gets grumpy. Earn coins and tips, reach each day's goal and unlock new toppings. Bright cartoon style like Papa's Pizzeria.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffefd6;--dark:#2a1a10;--red:#e8412c;--acc:#ffcf3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button{font:inherit;font-weight:700;cursor:pointer;border:3px solid var(--dark);border-radius:16px;box-shadow:0 4px 0 var(--dark);color:var(--dark);min-height:48px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dark)}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:repeating-linear-gradient(90deg,var(--red) 0 30px,#fff 30px 60px);border-bottom:4px solid var(--dark);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;background:#fff;border:3px solid var(--dark);border-radius:14px;padding:0 12px}
+.pill{background:#fff;border:3px solid var(--dark);border-radius:99px;padding:2px 12px;font-weight:700}
+#goal{flex-basis:100%;height:16px;border:3px solid var(--dark);border-radius:99px;background:#fff;overflow:hidden;position:relative}
+#goal div{height:100%;background:#7be07b;width:0;transition:width .3s}
+#goal span{position:absolute;inset:0;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+main{max-width:620px;margin:0 auto;padding:8px 10px}
+</style>
+<header>
+  <h1>🍕 Pizza shop rush</h1>
+  <span class="pill" id="day">Day 1</span>
+  <span class="pill" id="coins">🪙 0</span>
+  <span class="pill" id="time">⏱ 90</span>
+  <div id="goal"><div id="goalbar"></div><span id="goaltxt"></span></div>
+</header>
+<style>
+#counter{background:linear-gradient(#bfe8ff,#e9f6ff 70%,#c98a5a 70%);border:4px solid var(--dark);border-radius:20px;min-height:170px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 8px 8px;position:relative}
+.cust{display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;padding:0;min-height:0;animation:walkin .5s ease-out}
+.cust:active{transform:none;box-shadow:none}
+@keyframes walkin{from{transform:translateX(80px);opacity:0}}
+.bubble{background:#fff;border:3px solid var(--dark);border-radius:16px;padding:3px 5px;font-size:19px;line-height:1.1;min-height:40px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;position:relative;margin-bottom:6px;max-width:100%}
+.bubble::after{content:"";position:absolute;bottom:-10px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--dark)}
+.cust svg{width:min(80px,20vw);height:auto;display:block}
+.pat{width:80%;height:10px;border:2px solid var(--dark);border-radius:99px;background:#fff;overflow:hidden;margin-top:4px}
+.pat div{height:100%;transition:width .3s linear}
+.cust.happy svg{animation:hop .5s 2}
+@keyframes hop{50%{transform:translateY(-14px)}}
+.cust.leave{animation:leave .6s forwards}
+@keyframes leave{to{transform:translateX(-120px);opacity:0}}
+.empty{display:flex;align-items:flex-end;justify-content:center;font-size:13px;opacity:.5;padding-bottom:20px}
+.hint{text-align:center;font-size:14px;margin:6px 0 0;min-height:20px;font-weight:700}
+</style>
+<main>
+  <section id="counter" aria-label="Customers"></section>
+  <p class="hint" id="msg">Tap ▶ to open the shop!</p>
+<style>
+#kitchen{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;margin-top:8px;align-items:start}
+#board{background:repeating-linear-gradient(45deg,#d9a066 0 12px,#cf9559 12px 24px);border:4px solid var(--dark);border-radius:50%;aspect-ratio:1;width:100%;max-width:300px;margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative}
+#pizza{width:88%;height:88%;position:relative}
+#pizza svg{width:100%;height:100%;display:block;overflow:visible}
+#oven{margin-top:10px;height:22px;border:3px solid var(--dark);border-radius:99px;background:#fff;overflow:hidden;position:relative}
+#oven div{height:100%;width:0;background:linear-gradient(90deg,#ffcf3d,#ff7a1a)}
+#oven span{position:absolute;inset:0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tops button{background:#fff;font-size:12px;min-height:54px;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:4px 2px;line-height:1.1}
+.tops button span{font-size:24px}
+.tops button.on{background:#c9f5c0}
+.tops button.locked{opacity:.35}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#bake{background:#ff9a3d;font-size:16px}#bin{background:#fff;font-size:14px}
+</style>
+  <section id="kitchen">
+    <div><div id="board"><div id="pizza"></div></div><div id="oven"><div id="ovenbar"></div><span id="oventxt">Oven</span></div></div>
+    <div>
+      <div class="tops" id="tops"></div>
+      <div class="acts"><button id="bake">🔥 Bake</button><button id="bin">🗑️ Bin it</button></div>
+      <p class="hint" style="font-weight:500">Make the pizza, 🔥 bake it, then <b>tap the customer</b> to serve! 👆</p>
+    </div>
+  </section>
+</main>
+<style>
+.screen{position:fixed;inset:0;background:#2a1a10cc;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.screen[hidden]{display:none}
+.card{background:#fff;border:4px solid var(--dark);border-radius:24px;padding:22px;text-align:center;max-width:380px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.card h2{margin:0;font-size:32px;line-height:1.1}
+.card p{margin:0}
+.big{background:var(--acc);font-size:22px;padding:0 30px;min-height:58px}
+.float{position:fixed;font-weight:700;font-size:24px;pointer-events:none;animation:fl 1s ease-out forwards;z-index:40;text-shadow:0 2px 0 #fff}
+@keyframes fl{to{transform:translateY(-70px);opacity:0}}
+</style>
+<div class="screen" id="startS"><div class="card"><h2>🍕 Pizza shop rush!</h2><p>Hungry aliens are coming to your pizza shop! 👽</p>
+<p style="font-size:15px;text-align:left">1️⃣ Look at what the customer wants 💭<br>2️⃣ Tap 🍅 sauce, 🧀 cheese and the toppings<br>3️⃣ Tap 🔥 <b>Bake</b><br>4️⃣ Tap the <b>customer</b> to give them the pizza!<br>⚡ Be quick for bigger tips!</p>
+<button class="big" id="startB">▶ Open the shop</button><p id="bestT" style="font-size:14px"></p></div></div>
+<div class="screen" id="endS" hidden><div class="card" id="endC"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TOPS=[["sauce","🍅","Sauce",1],["cheese","🧀","Cheese",1],["mush","🍄","Mushroom",1],["pepper","🫑","Pepper",1],["pine","🍍","Pineapple",1],["chilli","🌶️","Chilli",2],["olive","🫒","Olive",2],["sausage","🌭","Sausage",3],["corn","🌽","Corn",3]];
+const EXTRA=TOPS.slice(2);
+const COLS=["#7be07b","#6ec8ff","#b98cff","#ff9ad5","#ffd34d","#ff9a3d","#7ff0d8"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let best={day:0,coins:0};try{best=JSON.parse(localStorage.getItem("pizzaBest"))||best}catch(e){}
+$("bestT").textContent=best.day?`🏆 Best: Day ${best.day}`:"";
+let G=null,tickT=null;
+function newDay(day,coins){G={day,coins,dayCoins:0,left:90,goal:50+day*30,cust:[],pizza:new Set(),baked:false,baking:0,spawn:2,id:0,running:true};renderTops();renderPizza();hud();msg(`Day ${day}! Earn ${G.goal} coins 🎯`)}
+const msg=t=>$("msg").textContent=t;
+function hud(){$("day").textContent=`Day ${G.day}`;$("coins").textContent=`🪙 ${G.coins}`;$("time").textContent=`⏱ ${Math.ceil(G.left)}`;$("goalbar").style.width=Math.min(100,G.dayCoins/G.goal*100)+"%";$("goaltxt").textContent=`🎯 ${G.dayCoins} / ${G.goal} today`}
+const unlocked=()=>EXTRA.filter(t=>t[3]<=G.day);
+function makeOrder(){const n=Math.min(1+Math.floor(Math.random()*Math.min(3,G.day)),3),pool=[...unlocked()].sort(()=>Math.random()-.5);return ["sauce","cheese",...pool.slice(0,n).map(t=>t[0])]}
+function alienSvg(c,eyes,mood){const E=eyes===1?[[50,46,11]]:eyes===2?[[38,48,8],[62,48,8]]:[[34,52,7],[50,40,8],[66,52,7]];
+  const mouth=mood==="happy"?"M36 70q14 14 28 0":mood==="cross"?"M36 76q14 -10 28 0":"M38 72h24";
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M40 22 32 6M60 22 68 6" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="6" r="5" fill="#ffcf3d" stroke="#1d2340" stroke-width="3"/><circle cx="68" cy="6" r="5" fill="#ffcf3d" stroke="#1d2340" stroke-width="3"/><ellipse cx="50" cy="58" rx="36" ry="38" fill="${c}" stroke="#1d2340" stroke-width="4"/>${E.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1d2340" stroke-width="2"/><circle cx="${x}" cy="${y+1}" r="${r*.55}" fill="#1d2340"/>`).join("")}<path d="${mouth}" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/>${mood==="cross"?'<path d="M26 32l14 6M74 32l-14 6" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/>':""}</svg>`}
+let custKey="";
+function renderCust(){
+  const key=[0,1,2].map(i=>G.cust[i]?G.cust[i].id:"-").join(",");
+  if(key!==custKey){custKey=key;
+    $("counter").innerHTML=[0,1,2].map(i=>{const c=G.cust[i];if(!c)return `<div class="empty">🚪</div>`;
+      return `<button class="cust" data-id="${c.id}" aria-label="Serve this customer"><div class="bubble">${c.order.map(o=>TOPS.find(t=>t[0]===o)[1]).join("")}</div><span class="face">${alienSvg(c.col,c.eyes,"ok")}</span><div class="pat"><div></div></div></button>`}).join("");}
+  G.cust.forEach(c=>{const el=$("counter").querySelector(`[data-id="${c.id}"]`);if(!el)return;const p=Math.max(0,c.pat/c.max),mood=p<.3?"cross":"ok";
+    const bar=el.querySelector(".pat div");bar.style.width=(p*100)+"%";bar.style.background=p>.6?"#7be07b":p>.3?"#ffcf3d":"#ff5a5a";
+    if(el.dataset.mood!==mood){el.dataset.mood=mood;el.querySelector(".face").innerHTML=alienSvg(c.col,c.eyes,mood)}});
+}
+function renderTops(){$("tops").innerHTML=TOPS.map(t=>{const lock=G&&t[3]>G.day;return `<button data-t="${t[0]}" class="${G&&G.pizza.has(t[0])?"on":""} ${lock?"locked":""}" ${lock?"disabled":""}><span>${lock?"🔒":t[1]}</span>${lock?"Day "+t[3]:t[2]}</button>`}).join("")}
+const SPOTS=[[50,30],[30,45],[70,45],[38,68],[62,68],[50,52]];
+function renderPizza(){
+  const p=G.pizza,b=G.baked;
+  let h=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${b?"#e0a050":"#f3d29a"}" stroke="#2a1a10" stroke-width="3"/><circle cx="50" cy="50" r="40" fill="${b?"#e8b870":"#f7deb0"}"/>`;
+  if(p.has("sauce"))h+=`<circle cx="50" cy="50" r="38" fill="${b?"#c8301c":"#e8412c"}"/>`;
+  if(p.has("cheese"))h+=`<path d="M50 14 C70 14 86 30 84 48 C88 62 74 86 52 84 C30 88 14 70 16 52 C12 34 30 14 50 14z" fill="${b?"#ffc93d":"#ffe58a"}" opacity=".95"/>`;
+  let k=0;[...p].filter(x=>x!=="sauce"&&x!=="cheese").forEach(t=>{const e=TOPS.find(q=>q[0]===t)[1];for(let i=0;i<3;i++){const s=SPOTS[(k*3+i*2)%SPOTS.length];h+=`<text x="${s[0]+(i-1)*4}" y="${s[1]+(k%2)*4}" font-size="13" text-anchor="middle" dominant-baseline="middle">${e}</text>`}k++});
+  if(b)h+=`<text x="88" y="14" font-size="16">✨</text>`;
+  $("pizza").innerHTML=h+"</svg>";
+  $("bake").disabled=!p.size||b||G.baking>0;
+  $("oventxt").textContent=G.baking>0?"Baking... 🔥":b?"Ready to serve! 🍕":"Oven";$("ovenbar").style.width=b?"100%":G.baking>0?(100-G.baking/2*100)+"%":"0";
+}
+function floatAt(el,t,col){const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="float";f.textContent=t;f.style.left=(r.left+r.width/2-30)+"px";f.style.top=(r.top)+"px";f.style.color=col||"#1d7a2a";document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+$("tops").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!G||!G.running)return;if(G.baked||G.baking>0){msg("This pizza is already baked! Serve it or bin it 🗑️");return}
+  const t=b.dataset.t;if(G.pizza.has(t))G.pizza.delete(t);else G.pizza.add(t);renderTops();renderPizza()});
+$("bake").addEventListener("click",()=>{if(!G||!G.running||!G.pizza.size||G.baked||G.baking>0)return;G.baking=2;renderPizza();msg("Into the oven! 🔥")});
+$("bin").addEventListener("click",()=>{if(!G||!G.running)return;G.pizza=new Set();G.baked=false;G.baking=0;renderTops();renderPizza();msg("Binned! Start a new pizza 🍕")});
+$("counter").addEventListener("click",e=>{const b=e.target.closest(".cust");if(!b||!G||!G.running)return;const c=G.cust.find(x=>x.id==b.dataset.id);if(!c)return;
+  if(!G.pizza.size){msg("Make a pizza first! 🍕");return}
+  if(!G.baked){msg(G.baking>0?"Wait, it's still baking! 🔥":"Bake it first! 🔥");return}
+  const want=new Set(c.order),ok=want.size===G.pizza.size&&[...want].every(x=>G.pizza.has(x));
+  if(ok){const base=8+c.order.length*3,tip=Math.round(c.pat/c.max*10),tot=base+tip;G.coins+=tot;G.dayCoins+=tot;floatAt(b,`+${tot} 🪙`);b.classList.add("happy");msg(pick(["Yum! Perfect pizza! 😋","Delicious! 🤩","Best pizza in space! 🚀","Blip blop, thank you! 💚"])+(tip>=7?" Big tip! ⚡":""));
+    G.pizza=new Set();G.baked=false;setTimeout(()=>{G.cust=G.cust.filter(x=>x!==c);renderCust()},600);}
+  else{c.pat=Math.max(1,c.pat-6);floatAt(b,"That's not my pizza! 😠","#c8301c");msg("Oops, wrong pizza! Check their order 💭 and bin it 🗑️")}
+  renderTops();renderPizza();hud();
+});
+function tick(){
+  if(!G||!G.running)return;const dt=.25;
+  G.left-=dt;if(G.baking>0){G.baking-=dt;if(G.baking<=0){G.baking=0;G.baked=true;msg("Ding! 🔔 Pizza ready, tap the customer!")}renderPizza()}
+  G.cust.forEach(c=>c.pat-=dt);
+  const gone=G.cust.filter(c=>c.pat<=0);if(gone.length){G.cust=G.cust.filter(c=>c.pat>0);msg("A customer got grumpy and left 😠 Be quicker!")}
+  G.spawn-=dt;if(G.spawn<=0&&G.cust.length<3&&G.left>8){const max=Math.max(22,45-G.day*3);G.cust.push({id:++G.id,order:makeOrder(),pat:max,max,col:pick(COLS),eyes:1+Math.floor(Math.random()*3)});G.spawn=Math.max(5,11-G.day)*(0.7+Math.random()*.6)}
+  if(G.cust.length===0&&G.spawn>2)G.spawn=2;
+  renderCust();hud();
+  if(G.left<=0)endDay();
+}
+function endDay(){G.running=false;clearInterval(tickT);const win=G.dayCoins>=G.goal;
+  if(win&&G.day>=best.day){best={day:G.day,coins:G.coins};try{localStorage.setItem("pizzaBest",JSON.stringify(best))}catch(e){}}
+  $("endC").innerHTML=win?`<h2>🎉 Day ${G.day} done!</h2><div style="font-size:40px">⭐⭐⭐</div><p>You earned <b>${G.dayCoins}</b> coins today!</p><p>Tomorrow is busier${G.day===1||G.day===2?" and you unlock <b>new toppings</b> 🔓":""}!</p><button class="big" id="next">▶ Day ${G.day+1}</button>`
+   :`<h2>😅 Closing time!</h2><p>You earned <b>${G.dayCoins}</b> of <b>${G.goal}</b> coins.</p><p>So close! Try Day ${G.day} again?</p><button class="big" id="retry">🔄 Try again</button>`;
+  $("endS").hidden=false;
+  const n=$("next"),r=$("retry");if(n)n.onclick=()=>{$("endS").hidden=true;go(G.day+1,G.coins)};if(r)r.onclick=()=>{$("endS").hidden=true;go(G.day,G.coins-G.dayCoins)};
+}
+function go(day,coins){custKey="";newDay(day,coins);renderCust();clearInterval(tickT);tickT=setInterval(tick,250)}
+$("startB").addEventListener("click",()=>{$("startS").hidden=true;go(1,0)});
+G={day:1,coins:0,dayCoins:0,left:90,goal:80,cust:[],pizza:new Set(),baked:false,baking:0};renderTops();renderPizza();renderCust();hud();
+}
+</script>
+</body>
+</html>

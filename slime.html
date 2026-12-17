@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Escape the slime</title>
+<meta name="claude:search" content="An endless runner game for kids. A little green alien runs away from a giant wobbly green slime blob, jumping over rocks and cactuses and grabbing coins and candy boosts. Tap or press space to jump, double jump in the air. Bright cartoon style, like Chrome's dinosaur game with a chaser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--dark:#1d2340;--acc:#ffcf3d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#7fd3ff;color:var(--dark);font:17px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 0;font-weight:700;font-size:19px;pointer-events:none}
+.pill{background:#fffd;border:3px solid var(--dark);border-radius:99px;padding:2px 12px}
+#meter{flex:1;max-width:260px;height:20px;border:3px solid var(--dark);border-radius:99px;background:#fff;overflow:hidden;position:relative}
+#meter div{height:100%;background:linear-gradient(90deg,#ff5a5a,#ffcf3d,#7be07b);width:60%}
+#meter span{position:absolute;inset:0;font-size:12px;display:flex;align-items:center;justify-content:center}
+#pause{pointer-events:auto;font:inherit;font-weight:700;width:44px;height:44px;border-radius:99px;border:3px solid var(--dark);background:#fff;cursor:pointer}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:#0d0a2699;color:#fff}
+.screen[hidden]{display:none}
+.screen h1{font-size:46px;line-height:1.05;margin:0;color:#7be07b;text-shadow:0 4px 0 #1d6b2a}
+.screen h2{font-size:36px;margin:0}
+.screen p{margin:0;max-width:340px}
+.big{font:inherit;font-weight:700;font-size:24px;min-height:60px;padding:0 34px;border-radius:20px;border:4px solid var(--dark);background:var(--acc);color:var(--dark);cursor:pointer;box-shadow:0 5px 0 var(--dark)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--dark)}
+.big:focus-visible,#pause:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.how{font-size:15px;opacity:.9;line-height:1.6}
+</style>
+<canvas id="c"></canvas>
+<div id="hud"><span class="pill" id="dist">🏃 0m</span><div id="meter" aria-label="How far the slime is"><div id="gapbar"></div><span>🟢 slime distance</span></div><span class="pill" id="coins">🪙 0</span><button id="pause" aria-label="Pause">II</button></div>
+
+<div class="screen" id="start">
+  <h1>Escape<br>the slime!</h1>
+  <p>A giant slime is chasing you! Run, jump and don't get caught! 😱</p>
+  <button class="big" id="go">▶ Run!</button>
+  <p class="how">📱 <b>Tap</b> to jump · 💻 <b>Space</b> or <b>↑</b> to jump<br>Tap again in the air to <b>double jump</b>!<br>🪨🌵 Hitting things lets the slime get closer<br>🪙 Coins · 🍬 Candy = speed boost away from the slime!</p>
+  <p id="best1"></p>
+</div>
+<div class="screen" id="paused" hidden><h2>Paused</h2><button class="big" id="resume">▶ Keep running</button></div>
+<div class="screen" id="over" hidden>
+  <h2>🟢 SPLAT! The slime got you!</h2>
+  <p id="final" style="font-size:24px;font-weight:700"></p>
+  <p id="best2"></p>
+  <button class="big" id="again">🔄 Run again</button>
+</div>
+
+<script>
+{
+const cv=document.getElementById("c"),cx=cv.getContext("2d"),$=id=>document.getElementById(id);
+let W,H,G,DPR;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);G=H*.74}
+addEventListener("resize",resize);resize();
+let best=0;try{best=+localStorage.getItem("slimeBest")||0}catch(e){}
+const showBest=()=>{$("best1").textContent=best?`🏆 Best: ${best}m`:"";$("best2").textContent=`🏆 Best: ${best}m`};showBest();
+
+let S,state="start",last=0;
+const SC=()=>Math.min(1.2,Math.max(.7,H/700));
+function reset(){S={y:0,vy:0,jumps:0,run:0,dist:0,coins:0,speed:300,gap:.85,obs:[],items:[],parts:[],t:0,spawn:1,hurt:0,boost:0,clouds:Array.from({length:6},()=>({x:Math.random()*W,y:Math.random()*H*.35,s:.6+Math.random()*.8}))}}
+reset();
+
+function jump(){if(state!=="play")return;if(S.jumps<2){S.vy=-(S.jumps?620:720)*SC();S.jumps++;puff(px(),G+S.y,"#fff",6)}}
+const px=()=>W*.38;
+function puff(x,y,c,n){for(let i=0;i<n;i++)S.parts.push({x,y,vx:(Math.random()-.5)*200,vy:-Math.random()*200,l:.5,c})}
+
+function step(dt){
+  S.t+=dt;S.speed=Math.min(560,300+S.dist*.12);const sp=S.speed*SC()*(S.boost>0?1.25:1);
+  S.dist+=sp*dt/30;
+  // gravity
+  S.vy+=2000*SC()*dt;S.y+=S.vy*dt;if(S.y>0){S.y=0;S.vy=0;S.jumps=0}
+  S.run+=dt*sp/40;
+  // slime gap recovers slowly, boost pushes away
+  S.gap=Math.min(1,S.gap+dt*(S.boost>0?.15:.035));S.boost=Math.max(0,S.boost-dt);S.hurt=Math.max(0,S.hurt-dt);
+  // spawn
+  S.spawn-=dt;if(S.spawn<=0){
+    const r=Math.random();
+    if(r<.62)S.obs.push({x:W+40,k:Math.random()<.5?"🪨":"🌵",s:(Math.random()<.25?64:48)*SC()});
+    else if(r<.9){const h=(60+Math.random()*120)*SC();for(let i=0;i<4;i++)S.items.push({x:W+40+i*42*SC(),y:-h-(i%2)*14,k:"🪙"})}
+    else S.items.push({x:W+40,y:-(90+Math.random()*80)*SC(),k:"🍬"});
+    S.spawn=Math.max(.7,1.4-S.dist/6000)*(0.7+Math.random()*.7);
+  }
+  S.obs.forEach(o=>o.x-=sp*dt);S.items.forEach(i=>i.x-=sp*dt);
+  const X=px(),Y=G+S.y,R=26*SC();
+  for(const o of S.obs){if(!o.hit&&Math.abs(o.x-X)<o.s*.42+R*.6&&Y>G-o.s*.8){o.hit=1;if(S.hurt<=0&&S.boost<=0){S.gap-=.2;S.hurt=1.2;puff(X,Y-R,"#c9b19a",14);if(navigator.vibrate)try{navigator.vibrate(90)}catch(e){}}}}
+  for(const i of S.items){if(!i.got&&Math.hypot(i.x-X,(G+i.y)-(Y-R))<R+18*SC()){i.got=1;if(i.k==="🪙"){S.coins++;puff(i.x,G+i.y,"#ffcf3d",6)}else{S.boost=3;puff(i.x,G+i.y,"#ff7fc8",14)}}}
+  S.obs=S.obs.filter(o=>o.x>-80);S.items=S.items.filter(i=>i.x>-60&&!i.got);
+  S.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.l-=dt});S.parts=S.parts.filter(p=>p.l>0);
+  S.clouds.forEach(c=>{c.x-=sp*dt*.1*c.s;if(c.x<-120)c.x=W+60});
+  if(S.gap<=0)over();
+  $("dist").textContent=`🏃 ${Math.floor(S.dist)}m`;$("coins").textContent=`🪙 ${S.coins}`;$("gapbar").style.width=Math.max(0,S.gap*100)+"%";
+}
+function over(){state="over";const d=Math.floor(S.dist);const rec=d>best;if(rec){best=d;try{localStorage.setItem("slimeBest",d)}catch(e){}}
+  $("final").textContent=`You ran ${d}m and got ${S.coins} 🪙`+(rec?" — NEW RECORD! 🏆":"");showBest();$("over").hidden=false}
+
+/* drawing */
+function alien(x,y,run){
+  cx.save();cx.translate(x,y);const s=SC();cx.scale(s,s);
+  if(S.hurt>0&&Math.floor(S.hurt*12)%2)cx.globalAlpha=.45;
+  const leg=Math.sin(run)*8;
+  cx.strokeStyle="#1d2340";cx.lineWidth=5;cx.lineCap="round";
+  cx.beginPath();cx.moveTo(-8,-6);cx.lineTo(-8-leg,6);cx.moveTo(8,-6);cx.lineTo(8+leg,6);cx.stroke();
+  cx.fillStyle=S.boost>0?"#ff9ad5":"#7be07b";cx.lineWidth=4;
+  cx.beginPath();cx.ellipse(0,-30,25,28,0,0,7);cx.fill();cx.stroke();
+  cx.beginPath();cx.moveTo(-9,-54);cx.lineTo(-15,-70);cx.moveTo(9,-54);cx.lineTo(15,-70);cx.stroke();
+  cx.fillStyle="#ffcf3d";[[-15,-70],[15,-70]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,5,0,7);cx.fill();cx.stroke()});
+  [[-9,-32,6],[2,-42,7],[12,-30,6]].forEach(([a,b,r])=>{cx.fillStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.arc(a,b,r,0,7);cx.fill();cx.stroke();cx.fillStyle="#1d2340";cx.beginPath();cx.arc(a+2,b,r*.5,0,7);cx.fill()});
+  cx.lineWidth=3;cx.beginPath();cx.arc(2,-18,7,.2,Math.PI-.2);cx.stroke();
+  cx.fillStyle="#ff3d8b";cx.beginPath();cx.moveTo(18,-50);cx.lineTo(10,-58);cx.lineTo(10,-44);cx.closePath();cx.moveTo(18,-50);cx.lineTo(26,-58);cx.lineTo(26,-44);cx.closePath();cx.fill();
+  cx.restore();
+}
+function slime(gx){
+  const s=SC(),r=150*s,x=gx-r*.4,y=G,t=S.t;
+  cx.save();
+  cx.fillStyle="#56d16b";cx.strokeStyle="#1d6b2a";cx.lineWidth=6;
+  cx.beginPath();
+  for(let i=0;i<=24;i++){const a=Math.PI+i/24*Math.PI,w=Math.sin(t*6+i)*8*s;cx.lineTo(x+Math.cos(a)*(r+w),y+Math.sin(a)*(r*1.05+w))}
+  cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle="#8af09a";cx.beginPath();cx.ellipse(x-r*.3,y-r*.7,r*.18,r*.1,-.5,0,7);cx.fill();
+  // drips
+  cx.fillStyle="#56d16b";for(let i=0;i<4;i++){const dx=x-r*.8+i*r*.5,dl=(Math.sin(t*3+i*2)+1)*10*s+6*s;cx.beginPath();cx.ellipse(dx,y+2,8*s,dl,0,0,7);cx.fill()}
+  // eyes
+  const ex=x+r*.35,ey=y-r*.55;[[0,0],[r*.3,r*.05]].forEach(([a,b])=>{cx.fillStyle="#fff";cx.strokeStyle="#1d2340";cx.lineWidth=4;cx.beginPath();cx.arc(ex+a,ey+b,18*s,0,7);cx.fill();cx.stroke();cx.fillStyle="#1d2340";cx.beginPath();cx.arc(ex+a+6*s,ey+b+2*s,8*s,0,7);cx.fill()});
+  cx.strokeStyle="#1d2340";cx.lineWidth=5;cx.beginPath();cx.arc(ex+r*.1,ey+r*.35,22*s,.1,Math.PI-.1);cx.stroke();
+  cx.restore();
+}
+function draw(dt){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#7fd3ff");g.addColorStop(1,"#d6f2ff");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.fillStyle="#fff";S.clouds.forEach(c=>{cx.globalAlpha=.9;cx.beginPath();cx.ellipse(c.x,c.y+40,50*c.s,18*c.s,0,0,7);cx.ellipse(c.x+30*c.s,c.y+30,34*c.s,22*c.s,0,0,7);cx.fill()});cx.globalAlpha=1;
+  // hills
+  cx.fillStyle="#a6e39a";const off=(S.dist*4)%(W);for(let i=-1;i<3;i++){cx.beginPath();cx.ellipse(i*W*.6-off*.3,G+10,W*.4,H*.18,0,Math.PI,0);cx.fill()}
+  // ground
+  cx.fillStyle="#7be07b";cx.fillRect(0,G,W,H-G);cx.fillStyle="#5cc25c";const go=(S.dist*12)%40;for(let x=-go;x<W;x+=40)cx.fillRect(x,G+8,20,6);
+  cx.fillStyle="#8a5a2b";cx.fillRect(0,G+24,W,H);
+  // items & obstacles
+  cx.textAlign="center";cx.textBaseline="bottom";
+  S.items.forEach(i=>{cx.font=`${(i.k==="🍬"?40:30)*SC()}px serif`;cx.fillText(i.k,i.x,G+i.y+Math.sin(S.t*6+i.x*.05)*4)});
+  S.obs.forEach(o=>{cx.font=`${o.s}px serif`;cx.fillText(o.k,o.x,G+6)});
+  // slime: further left when gap is big
+  const slimeX=px()-60*SC()-(S.gap*W*.32);slime(slimeX);
+  alien(px(),G+S.y,S.run);
+  S.parts.forEach(p=>{cx.globalAlpha=Math.max(0,p.l*2);cx.fillStyle=p.c;cx.fillRect(p.x-3,p.y-3,6,6)});cx.globalAlpha=1;
+  if(S.boost>0){cx.font=`bold ${22*SC()}px Fredoka,sans-serif`;cx.fillStyle="#d1246f";cx.textAlign="center";cx.fillText("🍬 SUGAR RUSH!",px(),G+S.y-95*SC())}
+  if(S.gap<.25&&state==="play"){cx.fillStyle=`rgba(255,0,0,${.07+Math.sin(S.t*10)*.04})`;cx.fillRect(0,0,W,H)}
+}
+function loop(ts){const dt=Math.min(.04,(ts-last)/1000||0);last=ts;if(state==="play")step(dt);draw(dt);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+function start(){reset();state="play";["start","over","paused"].forEach(i=>$(i).hidden=true)}
+function togglePause(){if(state==="play"){state="pause";$("paused").hidden=false}else if(state==="pause"){state="play";$("paused").hidden=true}}
+$("go").addEventListener("click",start);$("again").addEventListener("click",start);
+$("pause").addEventListener("click",e=>{e.stopPropagation();togglePause()});$("resume").addEventListener("click",togglePause);
+cv.addEventListener("pointerdown",e=>{e.preventDefault();jump()});
+addEventListener("keydown",e=>{if(e.code==="Space"||e.key==="ArrowUp"||e.key==="w"){e.preventDefault();if(state==="play")jump();else if(state==="start"||state==="over")start();else if(state==="pause")togglePause()}if(e.key==="p"||e.key==="Escape")togglePause()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")togglePause()});
+}
+</script>
+</body>
+</html>

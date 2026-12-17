@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My alien pet</title>
+<meta name="claude:search" content="A virtual alien family pet game for kids. Look after Zenaya, a cute green three-eyed alien girl, her husband Glim and their alien babies: feed, wash, play with and put each of them to bed, rename them, drag them around, dress them up from a boutique of hats, clothes, shoes, glasses, jewellery, toys, colours and places, and do family activities like group hugs, dancing and picnics. Catch stars to earn coins. Bright cartoon style in outer space, like a Tamagotchi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#1a1446;--acc:#ffcf3d;--dark:#1d2340}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 80% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 70%,#fff,transparent),radial-gradient(2px 2px at 10% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 50%,#ffe9a8,transparent)}
+button{font:inherit;font-weight:700;font-size:18px;min-height:52px;border-radius:16px;border:3px solid var(--dark);background:var(--acc);color:var(--dark);cursor:pointer;box-shadow:0 4px 0 var(--dark)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dark)}
+button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="camo" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#8a9a5b"/><path d="M5 10q10-8 20 0t15 10-10 12-25-4z" fill="#5e6b3a"/><path d="M35 35q12-6 20 4t-6 14-18-6z" fill="#3f4a28"/><path d="M0 45q8-6 14 2t-4 10-10-4z" fill="#b8b07a"/></pattern>
+  <linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3e6"/><stop offset=".5" stop-color="#ff7fc8"/><stop offset="1" stop-color="#d6a8ff"/></linearGradient>
+  <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".25" stop-color="#ffd34d"/><stop offset=".5" stop-color="#7be07b"/><stop offset=".75" stop-color="#6ec8ff"/><stop offset="1" stop-color="#b98cff"/></linearGradient>
+  <clipPath id="bc"><path d="M100 30c45 0 70 35 70 80s-25 72-70 72-70-27-70-72 25-80 70-80z"/></clipPath>
+</defs></svg>
+<style>
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:34px;line-height:1.05;margin:8px 0 10px;text-align:center}
+.stage{background:#fff;color:var(--dark);border-radius:28px;padding:14px;text-align:center;border:4px solid var(--dark);position:relative;overflow:hidden;transition:background .4s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.coins{background:var(--acc);border:3px solid var(--dark);border-radius:99px;padding:2px 14px;font-size:20px;flex:none}
+.grow{flex:1;text-align:right;font-size:14px}
+.track{height:20px;border-radius:10px;background:#e6ecf5;overflow:hidden;border:2px solid var(--dark)}
+.grow .track{height:12px;margin-top:2px}
+.fill{height:100%;transition:width .4s}
+#scene{position:relative;width:100%;aspect-ratio:1/1;border-radius:18px;touch-action:none;margin-top:4px}
+.ch{position:absolute;transform:translate(-50%,-100%);cursor:grab;touch-action:none;transition:left .25s,top .25s}
+.ch.drag{transition:none;cursor:grabbing;z-index:50!important}
+.ch svg{display:block;width:100%;height:auto;animation:bob 2s ease-in-out infinite;overflow:visible}
+.ch.sel svg{filter:drop-shadow(0 0 6px #ffcf3d) drop-shadow(0 0 2px #ffcf3d)}
+.ch .tag{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap;background:#fffc;border-radius:99px;padding:0 8px;pointer-events:none}
+.ch.sel .tag{background:var(--acc)}
+.ch .need{position:absolute;left:80%;top:42%;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--dark);border-radius:50% 50% 50% 8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px;pointer-events:none;animation:pulse 1s ease-in-out infinite;z-index:3}
+@keyframes pulse{50%{transform:translate(-50%,-100%) scale(1.12)}}
+.ch.jump svg{animation:jump .5s ease-in-out 3}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes jump{40%{transform:translateY(-30px) rotate(-6deg)}70%{transform:translateY(-12px) rotate(6deg)}}
+.float{position:absolute;font-size:30px;pointer-events:none;animation:up 1.6s ease-out forwards;z-index:60}
+@keyframes up{to{transform:translateY(-120px);opacity:0}}
+#who{display:flex;gap:6px;overflow-x:auto;padding:6px 2px;margin-top:6px}
+#who button{flex:none;font-size:14px;min-height:40px;padding:0 12px;background:#eef0f7;box-shadow:0 3px 0 var(--dark)}
+#who button.sel{background:var(--acc)}
+.name{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px 0}
+.name input{font:inherit;font-size:16px;padding:6px 12px;border-radius:12px;border:3px solid var(--dark);background:#fff;color:var(--dark);width:170px}
+#msg{font-size:19px;min-height:30px;font-weight:700}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px;text-align:left}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#game{background:#b98cff}#shopBtn{background:#ff9ad5}#ownBtn{background:#ffb070}#famBtn{background:#7be07b}#xBtn{background:linear-gradient(90deg,#ffd34d,#ff9ad5,#b98cff)}
+.small{font-size:14px;min-height:40px;padding:0 12px;background:#fff}
+.age{margin-top:10px;font-size:15px;opacity:.85;text-align:center}
+#reset{background:#fff;font-size:15px;min-height:44px;margin-top:10px;width:100%}
+</style>
+<main>
+  <h1>👽 My alien family</h1>
+  <div class="stage" id="stage">
+    <div class="top"><span style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><span class="coins" id="coins" title="Family coins">🪙 0</span><span class="coins" id="myCoins" style="background:#ffe0b8;font-size:15px">💰</span></span><div class="grow"><span id="stageName">Baby</span><div class="track"><div class="fill" id="growFill" style="background:#b98cff;width:0"></div></div></div></div>
+    <div id="scene" aria-label="Your alien family. Tap someone to choose them, drag to move them."></div>
+    <div id="who" role="tablist" aria-label="Who are you looking after?"></div>
+    <div class="name"><label for="nm">Name:</label><input id="nm" maxlength="14"></div>
+    <div id="msg">Greetings, Earthling!</div>
+    <div class="bars" id="bars"></div>
+    <button id="allBtn" class="small" style="margin:0 0 10px;width:100%"></button>
+    <div class="btns">
+      <button id="feed">☄️ Feed</button>
+      <button id="play">⚽ Play</button>
+      <button id="sleep">😴 Sleep</button>
+      <button id="wash">🛁 Wash</button>
+      <button id="game">⭐ Star game</button>
+      <button id="shopBtn">🏡 Family shop</button>
+      <button id="ownBtn">🛍️ My shop</button>
+      <button id="famBtn">👨‍👩‍👧 Family time</button>
+      <button id="xBtn">🌟 Extras</button>
+    </div>
+    <button class="small" id="tidy" style="margin-top:10px">↩️ Put everyone back in place</button>
+<style>
+.over{position:absolute;inset:0;display:none;flex-direction:column;z-index:70}
+.over.on{display:flex}
+#mg{background:radial-gradient(circle at 50% 30%,#3a2a8a,#0d0a26);color:#fff}
+#mgTop{display:flex;justify-content:space-between;padding:12px 16px;font-weight:700;font-size:20px}
+#sky{position:relative;flex:1;touch-action:manipulation}
+.star{position:absolute;font-size:60px;background:none;border:0;box-shadow:none;min-height:0;padding:10px;line-height:1;animation:pop .25s,drift var(--d,3s) ease-in-out infinite alternate;cursor:pointer}
+.star:active{transform:none;box-shadow:none}
+.star.tricky{font-size:48px;padding:10px}
+.star.slide{animation:slide var(--d,2.2s) linear forwards}
+@keyframes slide{0%{transform:translate(0,0)}25%{transform:translate(calc(var(--zx)*.25),-18px)}50%{transform:translate(calc(var(--zx)*.5),18px)}75%{transform:translate(calc(var(--zx)*.75),-18px)}100%{transform:translate(var(--zx),0)}}
+.star.comet{animation:zoom var(--d,3s) linear forwards;font-size:54px}
+.star.bye{animation:out .3s forwards}
+@keyframes drift{from{translate:0 0}to{translate:var(--dx,20px) var(--dy,-20px)}}
+@keyframes zoom{from{transform:translateX(0) rotate(-20deg)}to{transform:translateX(var(--zx,120vw)) rotate(-20deg)}}
+@keyframes out{to{transform:scale(0);opacity:0}}
+.pt{position:absolute;font-weight:700;font-size:22px;pointer-events:none;animation:ptup .8s ease-out forwards;text-shadow:0 2px 0 #000;white-space:nowrap}
+@keyframes ptup{to{transform:translateY(-50px);opacity:0}}
+#mgCombo{color:#ffcf3d}}
+@keyframes pop{from{transform:scale(0)}}
+#mgEnd{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:24px;font-weight:700;text-align:center;padding:20px}
+.rider{position:absolute;bottom:2%;left:-80px;font-size:70px;z-index:40;animation:ride 2.5s ease-in-out forwards;pointer-events:none}
+@keyframes ride{to{transform:translateX(calc(100vw + 160px))}}
+#roomBg{position:absolute;inset:0;pointer-events:none;z-index:1}
+#roomBg .rf{position:absolute;font-size:72px;line-height:1;transform:translate(-50%,0);filter:drop-shadow(0 4px 0 #0003)}
+#roomBg .wall{position:absolute;left:-14px;right:-14px;top:-14px;height:calc(62% + 14px);border-bottom:6px solid #0002}
+#roomBg .floor{position:absolute;left:-14px;right:-14px;top:62%;bottom:-14px}
+#roomBg .win{position:absolute;left:50%;top:8%;transform:translateX(-50%);width:26%;aspect-ratio:1.3;background:linear-gradient(#1a1446,#3a2a8a);border:6px solid #fff;border-radius:10px;box-shadow:0 0 0 3px #1d2340;display:flex;align-items:center;justify-content:center;font-size:22px}
+.rlabel{position:absolute;left:0;top:0;z-index:60!important;background:#fffd;border:2px solid var(--dark);border-radius:99px;padding:2px 4px 2px 12px;font-size:14px;font-weight:700;pointer-events:auto;z-index:30;display:flex;align-items:center;gap:6px}
+.rlabel button{font-size:13px;min-height:32px;padding:0 10px;box-shadow:0 2px 0 var(--dark);background:#fff}
+.dlights{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,#ff7fc855,transparent 30%),radial-gradient(circle at 80% 40%,#6ec8ff55,transparent 30%),radial-gradient(circle at 50% 70%,#ffd34d55,transparent 30%);animation:disco 1.2s linear infinite alternate}
+@keyframes disco{to{filter:hue-rotate(180deg)}}
+#veh{position:absolute;right:2%;bottom:1%;font-size:56px;z-index:5;pointer-events:none;filter:drop-shadow(0 3px 0 #0002)}
+#fam{background:rgba(255,255,255,.97);align-items:center;justify-content:center;gap:10px;padding:16px}
+#fam h2{margin:0;font-size:26px}
+#famList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+#famList button{font-size:16px;padding:8px;display:flex;flex-direction:column;align-items:center;line-height:1.2;background:#e8fbe1}
+#famList button span{font-size:30px}
+</style>
+    <div class="over" id="mg"><div id="mgTop"><span id="mgScore">⭐ 0</span><span id="mgCombo"></span><span id="mgTime">60</span></div><div style="font-size:13px;text-align:center;opacity:.85;margin-top:-6px">⭐ +1 · 🌟 +3 · 🌈 +5 · ☄️ +5 · 💖 +3 sec · 🪨 −1</div><div id="sky"></div>
+      <div id="mgEnd"><div id="mgText"></div><button id="mgAgain">🔄 Play again</button><button id="mgClose" style="background:#fff">Back to my aliens</button></div></div>
+    <div class="over" id="trip" style="background:linear-gradient(#ffe9f6,#d9f5ff);align-items:center;justify-content:center;text-align:center;gap:6px"></div>
+    <div class="over" id="fam"><h2>👨‍👩‍👧 Family time!</h2><p style="margin:0">What should everyone do together?</p><div id="famList"></div><button class="small" id="famClose">Close</button></div>
+  </div>
+<style>
+.panel{background:#fff;color:var(--dark);border:4px solid var(--dark);border-radius:24px;margin-top:14px;padding:14px}
+#family{text-align:center}
+#family h2{margin:0 0 6px;font-size:26px}
+#family p{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px;margin:8px 0}
+.mem{display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700;background:none;border:0;box-shadow:none;min-height:0;padding:2px}
+.mem svg{display:block}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.picks button{background:#ffe6f6;font-size:15px;padding:8px 4px;display:flex;flex-direction:column;align-items:center}
+.wobble{animation:wob 1s ease-in-out infinite;display:inline-block}
+@keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+</style>
+  <section class="panel" id="family"><h2 id="famTitle">💞 Family</h2><div id="famBody"></div></section>
+<style>
+#shop{display:none;background:linear-gradient(#fff0f8,#ffe1f2)}
+#shop.on{display:block}
+#shop h2{margin:0 0 2px;font-size:26px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#shop h2 button{min-height:44px;font-size:15px;padding:0 14px;background:#fff}
+#shopFor{font-size:15px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tabs button{flex:none;min-height:44px;font-size:15px;padding:0 12px;background:#fff;box-shadow:0 3px 0 var(--dark)}
+.tabs button.sel{background:var(--shop,#ff7fc8);color:#fff}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;background:#fff;font-size:15px;min-height:110px;border-color:#d14d96}
+.item .em{font-size:34px;line-height:1.1}
+.item .pr{font-size:14px;background:#ffd6ec;border-radius:99px;padding:0 10px;border:2px solid var(--dark)}
+.item.own .pr{background:#e9d6ff}.item.wear{background:#fff7d6}.item.wear .pr{background:var(--shop,#ff7fc8);color:#fff}
+#shop[data-g=girl] .item{border-color:#ff7fc8;border-radius:24px;background:#fff8fc}
+#shop[data-g=girl] .tabs button{border-radius:99px;border-color:#d14d96}
+#shop[data-g=girl] h2{color:#d1246f}
+#shop[data-g=girl]{border-color:#ff7fc8;box-shadow:0 0 0 4px #ffd6ec}
+#shop[data-g=boy] .item{border-color:#1d4fa8;border-radius:8px;background:#f5faff}
+#shop[data-g=boy] .tabs button{border-radius:6px}
+#shop[data-g=boy] .item .pr{background:#cde8ff}#shop[data-g=boy] .item.own .pr{background:#d9f5d0}
+#shop[data-g=boy] h2{color:#1d4fa8}
+#shop[data-g=boy]{border-color:#1d4fa8;box-shadow:0 0 0 4px #c9e6ff}
+#styles{flex-wrap:wrap;overflow:visible}
+#styles button{font-size:14px;min-height:40px}
+#styles button.sel{background:#1d2340;color:#fff}
+#gift{font-size:14px;min-height:40px;padding:0 12px;background:#fff;margin-left:6px}
+.item.poor{opacity:.55}
+.hint{font-size:14px;margin:8px 0 0;opacity:.8}
+</style>
+  <section class="panel" id="shop">
+    <h2><span id="shopTitle">🏡 Family shop</span> <button id="shopClose">Close</button></h2>
+    <p id="shopFor"></p>
+    <div class="tabs" id="tabs"></div>
+    <div class="tabs" id="styles"></div>
+    <div class="items" id="items"></div>
+    <p class="hint" id="shopHint"></p>
+  </section>
+<style>
+#extras{display:none;background:linear-gradient(#fffbe6,#f3ecff)}
+#extras.on{display:block}
+#extras h2{margin:0 0 4px;font-size:26px;display:flex;justify-content:space-between;align-items:center}
+#extras h2 button{min-height:44px;font-size:15px;padding:0 14px;background:#fff}
+#xtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#xtabs button{font-size:14px;min-height:42px;padding:0 10px;background:#fff;box-shadow:0 3px 0 var(--dark)}
+#xtabs button.sel{background:#1d2340;color:#fff}
+.xhint{font-size:15px;margin:6px 0}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+.xitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;background:#fff;border:3px solid var(--dark);border-radius:16px;font-weight:700;font-size:15px;min-height:110px;box-shadow:0 3px 0 var(--dark)}
+.xitem .em{font-size:38px;line-height:1.1}.xitem .pr{font-size:14px;background:#ffe7a8;border-radius:99px;padding:0 10px;border:2px solid var(--dark)}
+.xitem small{font-weight:500;font-size:12px;opacity:.8}
+.xitem button,.furn button{font-size:13px;min-height:38px;padding:0 10px;background:#fff;box-shadow:0 2px 0 var(--dark)}
+.xitem.wear{background:#e8fbe1}
+.poor{opacity:.55}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.room{border:3px solid var(--dark);border-radius:18px;padding:10px;text-align:center}
+.room.locked{background:#eee;display:flex;flex-direction:column;align-items:center;gap:6px}
+.room.locked button{font-size:14px;min-height:40px;padding:0 12px}
+.rbig{font-size:40px;filter:grayscale(.6)}
+.inroom{font-size:34px;min-height:48px;margin:6px 0;letter-spacing:4px}
+.furn{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.won{background:#fff;border:3px dashed #ff7fc8;border-radius:16px;padding:12px;margin-top:10px;text-align:center;font-size:18px;animation:pop .4s}
+</style>
+  <section class="panel" id="extras">
+    <h2>🌟 Extras <button id="xClose">Close</button></h2>
+    <p id="xcoins" style="margin:0;font-weight:700"></p>
+    <div id="xtabs"></div>
+    <div id="xbody"></div>
+  </section>
+<style>
+#move{display:none!important;background:#fff;color:var(--dark);border:4px solid var(--dark);border-radius:20px;margin-top:14px;padding:12px;text-align:center}
+#move h2{margin:0 0 4px;font-size:20px}
+#move p{margin:4px 0;font-size:14px}
+#move textarea{width:100%;height:90px;font:13px monospace;border:3px solid var(--dark);border-radius:12px;padding:8px;margin-top:6px;-webkit-user-select:text;user-select:text}
+#move .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#move button{font-size:15px;min-height:44px;padding:0 12px}
+</style>
+  <section id="move">
+    <h2>💾 Move my family</h2>
+    <p>Want your family in another copy of this game (like the arcade or the app)? Copy it here, then load it there!</p>
+    <div class="row"><button id="exp" style="background:#c9f5c0">📤 Copy my family</button><button id="imp" style="background:#cfe9ff">📥 Load a family</button></div>
+    <div id="moveBox"></div>
+  </section>
+  <div class="age" id="age"></div>
+  <button id="reset">Start again with a new alien</button>
+</main>
+<script>
+{
+const K='stroke="#1d2340" stroke-width="4"';
+const SHOP={
+ food:{t:"🍕 Food",items:[
+  {id:"pizza",n:"Space pizza",e:"🍕",p:5,fx:{food:40},xp:3},
+  {id:"milk",n:"Moon milk",e:"🥛",p:4,fx:{food:20,energy:20},xp:2},
+  {id:"cake",n:"Star cake",e:"🍰",p:8,fx:{food:30,fun:20},xp:5},
+  {id:"ice",n:"Galaxy ice cream",e:"🍦",p:10,fx:{food:30,fun:40},xp:8},
+  {id:"soap",n:"Bubble soda",e:"🫧",p:6,fx:{clean:40,fun:10},xp:3},
+  {id:"cupcake",n:"Pink cupcake",e:"🧁",p:7,fx:{food:25,fun:25},xp:4},
+  {id:"floss",n:"Candy floss",e:"🍭",p:6,fx:{food:15,fun:35},xp:4},
+  {id:"shake",n:"Strawberry shake",e:"🍓",p:8,fx:{food:30,energy:15,fun:10},xp:5},
+  {id:"potion",n:"Growth potion",e:"🧪",p:25,fx:{},xp:40}]},
+ hat:{t:"🎩 Hats",items:[
+  {id:"party",n:"Party hat",e:"🥳",p:15,svg:`<path d="M78 40 100 -15 122 40z" fill="#ff5fa2" ${K}/><circle cx="100" cy="-15" r="7" fill="#ffcf3d" ${K}/>`},
+  {id:"cap",n:"Cool cap",e:"🧢",p:20,svg:`<path d="M62 42q38-50 76 0z" fill="#3d8bff" ${K}/><path d="M128 40h38q0 9-12 9h-26z" fill="#3d8bff" ${K}/>`},
+  {id:"top",n:"Top hat",e:"🎩",p:30,svg:`<rect x="72" y="-15" width="56" height="48" fill="#2a2a2a" ${K}/><rect x="72" y="16" width="56" height="9" fill="#e33"/><rect x="58" y="30" width="84" height="10" rx="4" fill="#2a2a2a" ${K}/>`},
+  {id:"wiz",n:"Wizard hat",e:"🧙",p:40,svg:`<path d="M66 42 106 -50 134 42z" fill="#6b3dff" ${K}/><text x="92" y="22" font-size="18">⭐</text><text x="108" y="-2" font-size="12">✨</text>`},
+  {id:"crown",n:"Royal crown",e:"👑",p:60,svg:`<path d="M66 40 66 2 83 20 100 -6 117 20 134 2 134 40z" fill="#ffcf3d" ${K}/><circle cx="100" cy="24" r="6" fill="#e33"/><circle cx="78" cy="30" r="4" fill="#3d8bff"/><circle cx="122" cy="30" r="4" fill="#3d8bff"/>`},
+  {id:"helmet",n:"Space helmet",e:"🧑‍🚀",p:75,svg:`<circle cx="100" cy="100" r="97" fill="#bfe8ff" fill-opacity=".25" stroke="#e9f6ff" stroke-width="6"/><path d="M40 50q22-32 58-38" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".9"/>`},
+  {id:"tiara",n:"Princess tiara",e:"👸",p:35,svg:`<path d="M70 38 76 14 88 28 100 2 112 28 124 14 130 38z" fill="#f0f0ff" ${K}/><circle cx="100" cy="20" r="6" fill="#ff3d8b" ${K}/><circle cx="82" cy="31" r="4" fill="#b98cff"/><circle cx="118" cy="31" r="4" fill="#b98cff"/>`},
+  {id:"flowers",n:"Flower crown",e:"🌸",p:25,svg:`<g font-size="24" text-anchor="middle"><text x="60" y="50">🌸</text><text x="80" y="38">🌼</text><text x="100" y="34">🌺</text><text x="120" y="38">🌼</text><text x="140" y="50">🌸</text></g>`},
+  {id:"bunny",n:"Bunny ears",e:"🐰",p:30,svg:`<ellipse cx="78" cy="2" rx="13" ry="34" fill="#fff" ${K}/><ellipse cx="78" cy="6" rx="6" ry="23" fill="#ffb3d9"/><ellipse cx="122" cy="2" rx="13" ry="34" fill="#fff" ${K}/><ellipse cx="122" cy="6" rx="6" ry="23" fill="#ffb3d9"/><path d="M58 42q42-26 84 0" fill="none" stroke="#ff7fc8" stroke-width="7" stroke-linecap="round"/>`},
+  {id:"unicorn",n:"Unicorn horn",e:"🦄",p:55,svg:`<path d="M86 36 100 -34 114 36z" fill="url(#rb)" ${K}/><path d="M90 18l18-6M94 0l12-4" stroke="#fff" stroke-width="3"/><g font-size="16"><text x="66" y="34">✨</text><text x="120" y="20">✨</text></g>`},
+  {id:"beanie",n:"Cosy beanie",e:"🧶",p:20,svg:`<path d="M60 46q40-62 80 0z" fill="#3d5a99" ${K}/><rect x="56" y="36" width="88" height="13" rx="6" fill="#2a3f70" ${K}/><circle cx="100" cy="-8" r="10" fill="#ff9a3d" ${K}/>`},
+  {id:"backcap",n:"Backwards cap",e:"🧢",p:25,svg:`<path d="M62 42q38-50 76 0z" fill="#e33" ${K}/><path d="M34 42h32v10H40q-6 0-6-10z" fill="#e33" ${K}/><circle cx="100" cy="20" r="4" fill="#fff"/>`},
+  {id:"phones",n:"Gamer headphones",e:"🎧",p:35,svg:`<path d="M36 104Q36 16 100 16Q164 16 164 104" fill="none" stroke="#1d2340" stroke-width="8"/><rect x="20" y="86" width="22" height="38" rx="9" fill="#2fd6a0" ${K}/><rect x="158" y="86" width="22" height="38" rx="9" fill="#2fd6a0" ${K}/>`}]},
+ clothes:{t:"👕 Clothes",items:[
+  {id:"bow",n:"Bow tie",e:"🎀",p:15,layer:"front",svg:`<path d="M100 150 80 138v24zM100 150 120 138v24z" fill="#e33" ${K}/><circle cx="100" cy="150" r="6" fill="#b00" ${K}/>`},
+  {id:"scarf",n:"Cosy scarf",e:"🧣",p:20,layer:"front",svg:`<path d="M42 136q58 22 116 0v15q-58 22-116 0z" fill="#e33" ${K}/><rect x="118" y="146" width="16" height="32" rx="4" fill="#e33" ${K}/>`},
+  {id:"tee",n:"Star T-shirt",e:"👕",p:25,layer:"cloth",svg:`<rect x="20" y="140" width="160" height="60" fill="#3d8bff"/><path d="M20 140h160" stroke="#1d2340" stroke-width="4"/><text x="100" y="175" text-anchor="middle" font-size="24">⭐</text>`},
+  {id:"dress",n:"Party dress",e:"👗",p:30,layer:"cloth",svg:`<rect x="20" y="135" width="160" height="60" fill="#ff7fc8"/><path d="M20 135h160" stroke="#1d2340" stroke-width="4"/><g fill="#fff"><circle cx="70" cy="155" r="5"/><circle cx="100" cy="168" r="5"/><circle cx="130" cy="155" r="5"/><circle cx="85" cy="178" r="4"/><circle cx="115" cy="178" r="4"/></g>`},
+  {id:"suit",n:"Astronaut suit",e:"🚀",p:45,layer:"cloth",svg:`<rect x="20" y="132" width="160" height="70" fill="#ff8a3d"/><path d="M20 132h160" stroke="#1d2340" stroke-width="4"/><rect x="20" y="158" width="160" height="9" fill="#fff"/><rect x="88" y="138" width="24" height="16" rx="3" fill="#6ec8ff" ${K}/>`},
+  {id:"cape",n:"Hero cape",e:"🦸",p:50,layer:"back",svg:`<path d="M52 85 12 195h176L148 85z" fill="#d1243a" ${K}/>`},
+  {id:"tutu",n:"Pink tutu",e:"🩰",p:25,layer:"cloth",svg:`<rect x="20" y="148" width="160" height="60" fill="#ffb3d9"/><path d="M20 160l10 14 10-14 10 14 10-14 10 14 10-14 10 14 10-14 10 14 10-14 10 14 10-14 10 14 10-14 10 14 10-14V210H20z" fill="#ff7fc8"/><path d="M20 148h160" stroke="#ff3d8b" stroke-width="8"/><g fill="#fff"><circle cx="70" cy="168" r="3"/><circle cx="110" cy="164" r="3"/><circle cx="135" cy="172" r="3"/></g>`},
+  {id:"princess",n:"Princess dress",e:"👗",p:45,layer:"cloth",svg:`<rect x="20" y="132" width="160" height="80" fill="#d6a8ff"/><path d="M20 132h160" stroke="#1d2340" stroke-width="4"/><rect x="20" y="150" width="160" height="8" fill="#ffcf3d"/><path d="M60 175l8 8 8-8M90 185l8 8 8-8M124 175l8 8 8-8" fill="none" stroke="#fff" stroke-width="3"/><text x="100" y="152" text-anchor="middle" font-size="18">💖</text>`},
+  {id:"sweater",n:"Heart sweater",e:"💗",p:25,layer:"cloth",svg:`<rect x="20" y="138" width="160" height="70" fill="#ff9ad5"/><path d="M20 138h160" stroke="#1d2340" stroke-width="4"/><g font-size="16" text-anchor="middle"><text x="65" y="166">❤️</text><text x="100" y="176">❤️</text><text x="135" y="166">❤️</text></g>`},
+  {id:"hoodie",n:"Comfy hoodie",e:"🧥",p:25,layer:"cloth",svg:`<rect x="20" y="132" width="160" height="80" fill="#7d8aa3"/><path d="M20 132h160" stroke="#1d2340" stroke-width="4"/><path d="M88 134v22M112 134v22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="70" y="162" width="60" height="22" rx="6" fill="#6b778f" stroke="#1d2340" stroke-width="3"/>`},
+  {id:"football",n:"Football shirt",e:"⚽",p:30,layer:"cloth",svg:`<rect x="20" y="134" width="160" height="80" fill="#fff"/><g fill="#e33"><rect x="40" y="134" width="16" height="80"/><rect x="72" y="134" width="16" height="80"/><rect x="112" y="134" width="16" height="80"/><rect x="144" y="134" width="16" height="80"/></g><path d="M20 134h160" stroke="#1d2340" stroke-width="4"/><text x="100" y="172" text-anchor="middle" font-size="24" font-weight="700" fill="#1d2340" font-family="Fredoka,sans-serif">10</text>`},
+  {id:"dungarees",n:"Denim dungarees",e:"👖",p:35,layer:"cloth",svg:`<rect x="20" y="146" width="160" height="70" fill="#4a78c2"/><path d="M20 146h160" stroke="#1d2340" stroke-width="4"/><rect x="66" y="108" width="12" height="40" fill="#4a78c2" stroke="#1d2340" stroke-width="3"/><rect x="122" y="108" width="12" height="40" fill="#4a78c2" stroke="#1d2340" stroke-width="3"/><circle cx="72" cy="140" r="4" fill="#ffcf3d"/><circle cx="128" cy="140" r="4" fill="#ffcf3d"/><rect x="84" y="156" width="32" height="20" rx="4" fill="#3a63a8" stroke="#1d2340" stroke-width="2"/>`}]},
+ shoes:{t:"👟 Shoes",items:[
+  {id:"trainers",n:"Cool trainers",e:"👟",p:20,svg:`<g ${K}><ellipse cx="72" cy="186" rx="22" ry="11" fill="#fff"/><ellipse cx="128" cy="186" rx="22" ry="11" fill="#fff"/></g><path d="M58 186h22M114 186h22" stroke="#3d8bff" stroke-width="4"/><path d="M52 192h40M108 192h40" stroke="#e33" stroke-width="3"/>`},
+  {id:"pinkshoes",n:"Pink party shoes",e:"🩷",p:25,svg:`<g ${K}><ellipse cx="72" cy="186" rx="21" ry="10" fill="#ff7fc8"/><ellipse cx="128" cy="186" rx="21" ry="10" fill="#ff7fc8"/></g><g font-size="12" text-anchor="middle"><text x="72" y="184">🎀</text><text x="128" y="184">🎀</text></g>`},
+  {id:"sparkshoes",n:"Sparkly shoes",e:"✨",p:40,svg:`<g ${K}><ellipse cx="72" cy="186" rx="21" ry="10" fill="url(#sp)"/><ellipse cx="128" cy="186" rx="21" ry="10" fill="url(#sp)"/></g><g font-size="11"><text x="54" y="180">✨</text><text x="136" y="180">✨</text></g>`},
+  {id:"wellies",n:"Yellow wellies",e:"🥾",p:25,svg:`<g fill="#ffcf3d" ${K}><path d="M58 166h26v20h6q4 0 4 6H54v-26z"/><path d="M114 166h26v26H106q0-6 4-6h4z"/></g>`},
+  {id:"boots",n:"Football boots",e:"⚽",p:30,svg:`<g ${K}><ellipse cx="72" cy="186" rx="22" ry="10" fill="#222"/><ellipse cx="128" cy="186" rx="22" ry="10" fill="#222"/></g><g fill="#fff"><circle cx="60" cy="196" r="2.5"/><circle cx="72" cy="197" r="2.5"/><circle cx="84" cy="196" r="2.5"/><circle cx="116" cy="196" r="2.5"/><circle cx="128" cy="197" r="2.5"/><circle cx="140" cy="196" r="2.5"/></g><path d="M60 184h24M116 184h24" stroke="#2fd6a0" stroke-width="3"/>`},
+  {id:"skates",n:"Roller skates",e:"🛼",p:45,svg:`<g ${K}><rect x="52" y="170" width="40" height="20" rx="8" fill="#b98cff"/><rect x="108" y="170" width="40" height="20" rx="8" fill="#b98cff"/></g><g fill="#ffcf3d" stroke="#1d2340" stroke-width="2"><circle cx="60" cy="194" r="5"/><circle cx="84" cy="194" r="5"/><circle cx="116" cy="194" r="5"/><circle cx="140" cy="194" r="5"/></g>`},
+  {id:"slippers",n:"Bunny slippers",e:"🐰",p:30,svg:`<g ${K}><ellipse cx="72" cy="186" rx="22" ry="11" fill="#fff"/><ellipse cx="128" cy="186" rx="22" ry="11" fill="#fff"/></g><g fill="#ffb3d9" ${K}><ellipse cx="64" cy="172" rx="4" ry="9"/><ellipse cx="78" cy="172" rx="4" ry="9"/><ellipse cx="120" cy="172" rx="4" ry="9"/><ellipse cx="134" cy="172" rx="4" ry="9"/></g>`}]},
+ glasses:{t:"🕶️ Glasses",items:[
+  {id:"shades",n:"Cool shades",e:"🕶️",p:15,svg:`<g fill="#1d2340"><rect x="50" y="80" width="40" height="24" rx="9"/><rect x="80" y="58" width="40" height="26" rx="9"/><rect x="110" y="80" width="40" height="24" rx="9"/></g><path d="M50 84l-12-8M150 84l12-8" stroke="#1d2340" stroke-width="4"/>`},
+  {id:"hearts",n:"Heart glasses",e:"😍",p:20,svg:`<g font-size="34" text-anchor="middle"><text x="70" y="104">💖</text><text x="100" y="84">💖</text><text x="130" y="104">💖</text></g>`},
+  {id:"mono",n:"Fancy monocle",e:"🧐",p:25,svg:`<circle cx="100" cy="72" r="20" fill="none" stroke="#ffcf3d" stroke-width="5"/><path d="M118 80q12 30 4 60" fill="none" stroke="#ffcf3d" stroke-width="3"/>`},
+  {id:"stars",n:"Star specs",e:"🤩",p:30,svg:`<g font-size="34" text-anchor="middle"><text x="70" y="104">⭐</text><text x="100" y="84">⭐</text><text x="130" y="104">⭐</text></g>`},
+  {id:"pinkspecs",n:"Pink sparkle glasses",e:"💗",p:20,svg:`<g fill="#ff9ad5" fill-opacity=".35" stroke="#ff3d8b" stroke-width="4"><path d="M50 84q20-12 40 0v14q-20 10-40 0z"/><path d="M80 62q20-12 40 0v14q-20 10-40 0z"/><path d="M110 84q20-12 40 0v14q-20 10-40 0z"/></g><g font-size="14"><text x="40" y="78">✨</text><text x="148" y="78">✨</text></g>`},
+  {id:"butterfly",n:"Butterfly glasses",e:"🦋",p:25,svg:`<g font-size="32" text-anchor="middle"><text x="70" y="104">🦋</text><text x="100" y="84">🦋</text><text x="130" y="104">🦋</text></g>`},
+  {id:"goggles",n:"Sporty goggles",e:"🥽",p:25,svg:`<path d="M30 86h140" stroke="#ff9a3d" stroke-width="8"/><rect x="48" y="66" width="104" height="40" rx="18" fill="#6ec8ff" fill-opacity=".45" stroke="#1d2340" stroke-width="5"/>`}]},
+ jewel:{t:"💎 Jewellery",items:[
+  {id:"hoops",n:"Gold earrings",e:"✨",p:20,svg:`<g fill="none" stroke="#ffcf3d" stroke-width="4"><circle cx="30" cy="118" r="9"/><circle cx="170" cy="118" r="9"/></g><circle cx="30" cy="127" r="4" fill="#ff3d8b"/><circle cx="170" cy="127" r="4" fill="#ff3d8b"/>`},
+  {id:"pearls",n:"Pearl necklace",e:"🦪",p:30,svg:`<g fill="#fff" stroke="#c9c2d8" stroke-width="1.5">${Array.from({length:11},(_,i)=>{const a=Math.PI*(.15+.7*i/10);return `<circle cx="${100-Math.cos(a)*55}" cy="${128+Math.sin(a)*22}" r="6"/>`}).join("")}</g>`},
+  {id:"heartneck",n:"Heart necklace",e:"💖",p:35,svg:`<path d="M58 132q42 30 84 0" fill="none" stroke="#ffcf3d" stroke-width="3"/><text x="100" y="164" text-anchor="middle" font-size="22">💖</text>`},
+  {id:"bag",n:"Pink handbag",e:"👜",p:40,svg:`<g transform="translate(-142 0)"><path d="M156 150q14-22 28 0" fill="none" stroke="#1d2340" stroke-width="4"/><rect x="150" y="148" width="40" height="32" rx="8" fill="#ff7fc8" ${K}/><circle cx="170" cy="160" r="4" fill="#ffcf3d"/></g>`},
+  {id:"crownring",n:"Diamond ring",e:"💍",p:50,svg:`<text x="30" y="160" text-anchor="middle" font-size="26">💍</text>`},
+  {id:"bracelet",n:"Friendship bracelet",e:"📿",p:15,svg:`<g fill="#ff7fc8" stroke="#1d2340" stroke-width="1.5"><circle cx="24" cy="150" r="4"/><circle cx="30" cy="156" r="4" fill="#ffcf3d"/><circle cx="36" cy="150" r="4" fill="#6ec8ff"/><circle cx="30" cy="144" r="4" fill="#7be07b"/></g>`}]},
+ toy:{t:"🧸 Toys",items:[
+  {id:"wand",n:"Magic wand",e:"🪄",p:45,svg:`<g transform="translate(200 0) scale(-1 1)"><path d="M30 175 8 120" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/><text x="8" y="122" text-anchor="middle" font-size="28">⭐</text><g font-size="12"><text x="-4" y="100">✨</text><text x="18" y="96">✨</text></g></g>`},
+  {id:"ball",n:"Football",e:"⚽",p:20,svg:`<text x="176" y="182" text-anchor="middle" font-size="36">⚽</text>`},
+  {id:"skate",n:"Skateboard",e:"🛹",p:35,svg:`<text x="172" y="176" text-anchor="middle" font-size="40">🛹</text>`},
+  {id:"pad",n:"Game controller",e:"🎮",p:30,svg:`<text x="172" y="172" text-anchor="middle" font-size="34">🎮</text>`},
+  {id:"teddy",n:"Teddy bear",e:"🧸",p:25,svg:`<text x="174" y="176" text-anchor="middle" font-size="36">🧸</text>`},
+  {id:"balloon",n:"Balloon",e:"🎈",p:10,svg:`<path d="M168 168Q176 120 174 80" fill="none" stroke="#1d2340" stroke-width="2"/><text x="174" y="84" text-anchor="middle" font-size="40">🎈</text>`},
+  {id:"kite",n:"Kite",e:"🪁",p:20,svg:`<path d="M166 168Q190 110 182 50" fill="none" stroke="#1d2340" stroke-width="2"/><text x="182" y="50" text-anchor="middle" font-size="38">🪁</text>`},
+  {id:"yoyo",n:"Yo-yo",e:"🪀",p:15,svg:`<path d="M168 150v26" stroke="#1d2340" stroke-width="2"/><text x="168" y="192" text-anchor="middle" font-size="24">🪀</text>`}]},
+ color:{t:"🎨 Colours",items:[
+  {id:"green",n:"Alien green",e:"🟢",p:0,c:"#7be07b"},
+  {id:"blue",n:"Ocean blue",e:"🔵",p:25,c:"#6ec8ff"},
+  {id:"purple",n:"Galaxy purple",e:"🟣",p:30,c:"#b98cff"},
+  {id:"pink",n:"Bubblegum pink",e:"🩷",p:30,c:"#ff9ad5"},
+  {id:"gold",n:"Shiny gold",e:"🟡",p:60,c:"#ffd34d"},
+  {id:"rainbow",n:"Rainbow",e:"🌈",p:100,c:"url(#rb)"},
+  {id:"lilac",n:"Lovely lilac",e:"💜",p:30,c:"#d6b8ff"},
+  {id:"peach",n:"Sweet peach",e:"🍑",p:30,c:"#ffc4a8"},
+  {id:"mint",n:"Minty fresh",e:"🍃",p:30,c:"#9ff0d0"},
+  {id:"sparkle",n:"Sparkle pink",e:"✨",p:90,c:"url(#sp)"},
+  {id:"grey",n:"Cool grey",e:"🩶",p:25,c:"#b8c2d1"},
+  {id:"orange",n:"Sporty orange",e:"🧡",p:30,c:"#ff9a3d"},
+  {id:"camo",n:"Camo",e:"🪖",p:60,c:"url(#camo)"}]},
+ place:{t:"🪐 Places",items:[
+  {id:"ship",n:"Spaceship",e:"🛸",p:0,bg:"#ffffff"},
+  {id:"moon",n:"The Moon",e:"🌕",p:30,bg:"linear-gradient(#f1f1f6,#cfd0db)"},
+  {id:"mars",n:"Mars",e:"🔴",p:40,bg:"linear-gradient(#ffe0c4,#ffab7a)"},
+  {id:"candy",n:"Candy planet",e:"🍭",p:50,bg:"linear-gradient(#ffe6f6,#ffc2e5)"},
+  {id:"nebula",n:"Nebula",e:"🌌",p:70,bg:"linear-gradient(#e9e1ff,#c9b6ff)"},
+  {id:"castle",n:"Princess castle",e:"🏰",p:50,bg:"linear-gradient(#fff0fa,#f6c6ff)"},
+  {id:"unicornland",n:"Unicorn land",e:"🦄",p:70,bg:"linear-gradient(#e0f7ff,#ffe6fa 55%,#fff3c4)"},
+  {id:"garden",n:"Flower garden",e:"🌷",p:40,bg:"linear-gradient(#f0ffe8,#ffd6ec)"},
+  {id:"skatepark",n:"Skate park",e:"🛹",p:40,bg:"linear-gradient(#e8eef5,#b9c4d2)"},
+  {id:"pitch",n:"Football pitch",e:"🏟️",p:50,bg:"linear-gradient(#dff5ff 55%,#8fdc78 55%)"}]}
+};
+/* ---------- each alien's own shop ---------- */
+const THEMES={
+ me:{t:"Boutique",e:"💖",col:"#ff3d8b",bg:"linear-gradient(#fff0f8,#ffd6ec)",items:[
+  {id:"o_queen",cat:"hat",n:"Queen crown",e:"👑",p:30,svg:`<path d="M58 40 58 -6 78 16 100 -18 122 16 142 -6 142 40z" fill="#ffd34d" ${K}/><circle cx="100" cy="12" r="8" fill="#ff3d8b" ${K}/><circle cx="74" cy="28" r="5" fill="#6ec8ff"/><circle cx="126" cy="28" r="5" fill="#6ec8ff"/>`},
+  {id:"o_gown",cat:"clothes",layer:"cloth",n:"Ball gown",e:"👗",p:35,svg:`<rect x="20" y="128" width="160" height="90" fill="#ff7fc8"/><path d="M20 128h160" stroke="#1d2340" stroke-width="4"/><path d="M20 152q20 10 40 0t40 0 40 0 40 0" fill="none" stroke="#fff" stroke-width="4"/><g font-size="14"><text x="50" y="180">✨</text><text x="96" y="172">✨</text><text x="136" y="182">✨</text></g>`},
+  {id:"o_slippers",cat:"shoes",n:"Glass slippers",e:"👠",p:25,svg:`<g fill="#bfe8ff" fill-opacity=".8" stroke="#fff" stroke-width="3"><ellipse cx="72" cy="186" rx="21" ry="10"/><ellipse cx="128" cy="186" rx="21" ry="10"/></g><g font-size="11"><text x="52" y="180">✨</text><text x="138" y="180">✨</text></g>`},
+  {id:"o_diva",cat:"glasses",n:"Diva sunglasses",e:"🕶️",p:20,svg:`<g fill="#3a1030" stroke="#ff3d8b" stroke-width="4"><rect x="48" y="78" width="42" height="26" rx="12"/><rect x="79" y="56" width="42" height="28" rx="12"/><rect x="110" y="78" width="42" height="26" rx="12"/></g>`},
+  {id:"o_diamond",cat:"jewel",n:"Diamond necklace",e:"💎",p:30,svg:`<path d="M58 132q42 30 84 0" fill="none" stroke="#e9f6ff" stroke-width="4"/><text x="100" y="166" text-anchor="middle" font-size="24">💎</text>`},
+  {id:"o_puppy",cat:"toy",n:"Space puppy",e:"🐶",p:25,svg:`<text x="174" y="180" text-anchor="middle" font-size="36">🐶</text>`}]},
+ partner:{t:"Cool Shop",e:"😎",col:"#2a4fb8",bg:"linear-gradient(#e3ecff,#c4d6ff)",items:[
+  {id:"o_cowboy",cat:"hat",n:"Cowboy hat",e:"🤠",p:25,svg:`<path d="M30 42q70-16 140 0q-12 12-70 12t-70-12z" fill="#a0632e" ${K}/><path d="M68 40q0-44 32-44t32 44z" fill="#b87333" ${K}/><rect x="69" y="26" width="62" height="7" fill="#5a3416"/>`},
+  {id:"o_hero",cat:"clothes",layer:"cloth",n:"Superhero suit",e:"🦸",p:35,svg:`<rect x="20" y="126" width="160" height="90" fill="#3d6bff"/><path d="M20 126h160" stroke="#1d2340" stroke-width="4"/><rect x="20" y="164" width="160" height="10" fill="#e33"/><text x="100" y="158" text-anchor="middle" font-size="26">⚡</text>`},
+  {id:"o_jacket",cat:"clothes",layer:"cloth",n:"Cool jacket",e:"🧥",p:30,svg:`<rect x="20" y="128" width="160" height="90" fill="#2a2a2a"/><path d="M80 128l20 40 20-40z" fill="#fff"/><path d="M20 128h160M100 168v50" stroke="#1d2340" stroke-width="4"/><circle cx="86" cy="186" r="3" fill="#ccc"/>`},
+  {id:"o_sneakers",cat:"shoes",n:"Red sneakers",e:"👟",p:20,svg:`<g ${K}><ellipse cx="72" cy="186" rx="23" ry="11" fill="#e33"/><ellipse cx="128" cy="186" rx="23" ry="11" fill="#e33"/></g><path d="M50 192h44M106 192h44" stroke="#fff" stroke-width="4"/>`},
+  {id:"o_aviator",cat:"glasses",n:"Pilot shades",e:"🕶️",p:20,svg:`<g fill="#5a4a2a" fill-opacity=".85" stroke="#ffcf3d" stroke-width="3"><path d="M50 82h38q0 20-19 20t-19-20z"/><path d="M81 62h38q0 20-19 20t-19-20z"/><path d="M112 82h38q0 20-19 20t-19-20z"/></g>`},
+  {id:"o_chain",cat:"jewel",n:"Gold chain",e:"⛓️",p:25,svg:`<path d="M54 130q46 36 92 0" fill="none" stroke="#ffcf3d" stroke-width="6" stroke-dasharray="6 3"/><text x="100" y="168" text-anchor="middle" font-size="20">⭐</text>`},
+  {id:"o_guitar",cat:"toy",n:"Rock guitar",e:"🎸",p:30,svg:`<text x="174" y="178" text-anchor="middle" font-size="40">🎸</text>`}]},
+ girlkid:{t:"Sparkle Shop",e:"🎀",col:"#ff5fa2",bg:"linear-gradient(#ffeefa,#f3dcff)",items:[
+  {id:"o_wings",cat:"clothes",layer:"back",n:"Fairy wings",e:"🧚",p:30,svg:`<g fill="#e9d6ff" fill-opacity=".9" ${K}><path d="M42 100Q-14 30 8 120Q20 156 52 132z"/><path d="M158 100Q214 30 192 120Q180 156 148 132z"/></g>`},
+  {id:"o_rainbowdress",cat:"clothes",layer:"cloth",n:"Rainbow dress",e:"🌈",p:25,svg:`<rect x="20" y="132" width="160" height="14" fill="#ff6b6b"/><rect x="20" y="146" width="160" height="14" fill="#ffd34d"/><rect x="20" y="160" width="160" height="14" fill="#7be07b"/><rect x="20" y="174" width="160" height="14" fill="#6ec8ff"/><rect x="20" y="188" width="160" height="30" fill="#b98cff"/><path d="M20 132h160" stroke="#1d2340" stroke-width="4"/>`},
+  {id:"o_pigtails",cat:"hat",n:"Pigtail bows",e:"🎀",p:15,svg:`<g fill="#ffcf3d" stroke="#1d2340" stroke-width="3"><path d="M44 60 28 50v20zM44 60 60 50v20z"/><path d="M156 60 140 50v20zM156 60 172 50v20z"/></g>`},
+  {id:"o_lightup",cat:"shoes",n:"Light-up shoes",e:"✨",p:20,svg:`<g ${K}><ellipse cx="72" cy="186" rx="21" ry="10" fill="#ff9ad5"/><ellipse cx="128" cy="186" rx="21" ry="10" fill="#ff9ad5"/></g><g><circle cx="58" cy="194" r="3" fill="#ff3d3d"/><circle cx="72" cy="196" r="3" fill="#3dff8b"/><circle cx="86" cy="194" r="3" fill="#3d8bff"/><circle cx="114" cy="194" r="3" fill="#ff3d3d"/><circle cx="128" cy="196" r="3" fill="#3dff8b"/><circle cx="142" cy="194" r="3" fill="#3d8bff"/></g>`},
+  {id:"o_unicornplush",cat:"toy",n:"Unicorn plushie",e:"🦄",p:25,svg:`<text x="174" y="178" text-anchor="middle" font-size="36">🦄</text>`},
+  {id:"o_lolly",cat:"toy",n:"Giant lollipop",e:"🍭",p:10,svg:`<text x="174" y="150" text-anchor="middle" font-size="38">🍭</text>`}]},
+ boykid:{t:"Adventure Shop",e:"🧢",col:"#1d6fd8",bg:"linear-gradient(#e6f4ff,#cde8ff)",items:[
+  {id:"o_dino",cat:"hat",n:"Dino spikes",e:"🦖",p:20,svg:`<path d="M60 44 70 20 80 38 90 12 100 34 110 12 120 38 130 20 140 44z" fill="#2fd6a0" ${K}/>`},
+  {id:"o_pirate",cat:"hat",n:"Pirate hat",e:"🏴‍☠️",p:25,svg:`<path d="M44 42q56-70 112 0q-56-16-112 0z" fill="#222" ${K}/><text x="100" y="30" text-anchor="middle" font-size="18">☠️</text>`},
+  {id:"o_explorer",cat:"clothes",layer:"cloth",n:"Explorer outfit",e:"🧭",p:25,svg:`<rect x="20" y="132" width="160" height="90" fill="#c8a96a"/><path d="M20 132h160" stroke="#1d2340" stroke-width="4"/><rect x="58" y="150" width="26" height="20" rx="3" fill="#a88a4a" stroke="#1d2340" stroke-width="2"/><rect x="116" y="150" width="26" height="20" rx="3" fill="#a88a4a" stroke="#1d2340" stroke-width="2"/>`},
+  {id:"o_bluelight",cat:"shoes",n:"Light-up trainers",e:"👟",p:20,svg:`<g ${K}><ellipse cx="72" cy="186" rx="21" ry="10" fill="#3d8bff"/><ellipse cx="128" cy="186" rx="21" ry="10" fill="#3d8bff"/></g><g><circle cx="58" cy="194" r="3" fill="#ffcf3d"/><circle cx="72" cy="196" r="3" fill="#3dff8b"/><circle cx="86" cy="194" r="3" fill="#ff3d3d"/><circle cx="114" cy="194" r="3" fill="#ffcf3d"/><circle cx="128" cy="196" r="3" fill="#3dff8b"/><circle cx="142" cy="194" r="3" fill="#ff3d3d"/></g>`},
+  {id:"o_rocket",cat:"toy",n:"Toy rocket",e:"🚀",p:20,svg:`<text x="174" y="172" text-anchor="middle" font-size="36">🚀</text>`},
+  {id:"o_trex",cat:"toy",n:"Toy T-rex",e:"🦖",p:20,svg:`<text x="174" y="180" text-anchor="middle" font-size="36">🦖</text>`},
+  {id:"o_robot",cat:"toy",n:"Robot buddy",e:"🤖",p:30,svg:`<text x="174" y="180" text-anchor="middle" font-size="34">🤖</text>`}]}};
+const POOLS={girl:[
+  {id:"g_rose",cat:"color",n:"Rose pink",e:"🌹",p:20,c:"#ff8fc7"},
+  {id:"g_lav",cat:"color",n:"Lavender",e:"💜",p:20,c:"#cdb4ff"},
+  {id:"g_peach",cat:"color",n:"Peachy",e:"🍑",p:20,c:"#ffbfa0"},
+  {id:"g_cotton",cat:"color",n:"Cotton candy",e:"🍬",p:25,c:"#a8e6ff"},
+  {id:"g_mint",cat:"color",n:"Minty",e:"🍃",p:20,c:"#a8f0d0"},
+  {id:"g_sparkle",cat:"color",n:"Sparkle pink",e:"✨",p:50,c:"url(#sp)"},
+  {id:"g_rainbow",cat:"color",n:"Rainbow",e:"🌈",p:60,c:"url(#rb)"},
+  {id:"g_heartband",cat:"hat",n:"Heart headband",e:"💕",p:15,svg:`<path d="M54 44q46-40 92 0" fill="none" stroke="#ff7fc8" stroke-width="8" stroke-linecap="round"/><g font-size="20" text-anchor="middle"><text x="76" y="30">💖</text><text x="124" y="30">💖</text></g>`},
+  {id:"g_cone",cat:"hat",n:"Princess hat",e:"🏰",p:30,svg:`<path d="M76 40 100 -50 124 40z" fill="#ff9ad5" ${K}/><path d="M100 -50q30 30 26 90" fill="none" stroke="#fff" stroke-width="4" opacity=".9"/><circle cx="100" cy="-50" r="5" fill="#ffcf3d"/>`},
+  {id:"g_skirt",cat:"clothes",layer:"cloth",n:"Glitter skirt",e:"💫",p:25,svg:`<rect x="20" y="150" width="160" height="70" fill="#d6a8ff"/><path d="M20 150h160" stroke="#ff3d8b" stroke-width="8"/><g fill="#fff"><circle cx="50" cy="170" r="3"/><circle cx="80" cy="182" r="3"/><circle cx="110" cy="168" r="3"/><circle cx="140" cy="180" r="3"/><circle cx="165" cy="166" r="3"/></g>`},
+  {id:"g_heartdress",cat:"clothes",layer:"cloth",n:"Love heart dress",e:"💝",p:30,svg:`<rect x="20" y="132" width="160" height="90" fill="#ff5fa2"/><path d="M20 132h160" stroke="#1d2340" stroke-width="4"/><g font-size="18" text-anchor="middle"><text x="60" y="166">🤍</text><text x="100" y="180">🤍</text><text x="140" y="166">🤍</text></g>`},
+  {id:"g_ballet",cat:"shoes",n:"Ballet shoes",e:"🩰",p:20,svg:`<g ${K}><ellipse cx="72" cy="186" rx="20" ry="9" fill="#ffc4e1"/><ellipse cx="128" cy="186" rx="20" ry="9" fill="#ffc4e1"/></g><path d="M62 178l20 14M82 178l-20 14M118 178l20 14M138 178l-20 14" stroke="#ff7fc8" stroke-width="2"/>`},
+  {id:"g_cateye",cat:"glasses",n:"Cat-eye glasses",e:"🐱",p:20,svg:`<g fill="#fff" fill-opacity=".3" stroke="#d14d96" stroke-width="4"><path d="M48 84q22-14 42-4l-4 18q-20 8-38-14z"/><path d="M79 62q22-14 42-4l-4 18q-20 8-38-14z"/><path d="M110 84q22-14 42-4l-4 18q-20 8-38-14z"/></g>`},
+  {id:"g_charm",cat:"jewel",n:"Charm bracelet",e:"💗",p:20,svg:`<path d="M16 150q14 12 28 0" fill="none" stroke="#ffcf3d" stroke-width="3"/><g font-size="11" text-anchor="middle"><text x="22" y="164">💖</text><text x="38" y="164">⭐</text></g>`},
+  {id:"g_earrings",cat:"jewel",n:"Star earrings",e:"🌟",p:20,svg:`<g font-size="18" text-anchor="middle"><text x="30" y="132">🌟</text><text x="170" y="132">🌟</text></g>`},
+  {id:"g_makeup",cat:"toy",n:"Makeup set",e:"💄",p:20,svg:`<text x="172" y="176" text-anchor="middle" font-size="34">💄</text>`},
+  {id:"g_kitten",cat:"toy",n:"Pet kitten",e:"🐱",p:30,svg:`<text x="174" y="180" text-anchor="middle" font-size="36">🐱</text>`},
+  {id:"g_bunny",cat:"toy",n:"Pet bunny",e:"🐰",p:30,svg:`<text x="174" y="180" text-anchor="middle" font-size="36">🐰</text>`},
+  {id:"g_bouquet",cat:"toy",n:"Flower bouquet",e:"💐",p:15,svg:`<text x="174" y="170" text-anchor="middle" font-size="34">💐</text>`}],
+ boy:[
+  {id:"b_ocean",cat:"color",n:"Ocean blue",e:"🌊",p:20,c:"#4aa8ff"},
+  {id:"b_lava",cat:"color",n:"Lava red",e:"🌋",p:20,c:"#ff5a4a"},
+  {id:"b_jungle",cat:"color",n:"Jungle green",e:"🌴",p:20,c:"#3fbf6a"},
+  {id:"b_steel",cat:"color",n:"Robot grey",e:"🤖",p:20,c:"#a9b4c4"},
+  {id:"b_sun",cat:"color",n:"Sunny orange",e:"☀️",p:20,c:"#ff9a3d"},
+  {id:"b_camo",cat:"color",n:"Camo",e:"🪖",p:40,c:"url(#camo)"},
+  {id:"b_gold",cat:"color",n:"Shiny gold",e:"🏆",p:50,c:"#ffd34d"},
+  {id:"b_rainbow",cat:"color",n:"Rainbow",e:"🌈",p:60,c:"url(#rb)"},
+  {id:"b_knight",cat:"hat",n:"Knight helmet",e:"🛡️",p:30,svg:`<path d="M56 46q0-54 44-54t44 54z" fill="#b8c2d1" ${K}/><path d="M100 -8v-14" stroke="#e33" stroke-width="8" stroke-linecap="round"/>`},
+  {id:"b_racecap",cat:"hat",n:"Racing helmet",e:"🏁",p:30,svg:`<path d="M54 50q0-60 46-60t46 60z" fill="#e33" ${K}/><path d="M60 30h80" stroke="#fff" stroke-width="6"/>`},
+  {id:"b_ninja",cat:"clothes",layer:"cloth",n:"Ninja suit",e:"🥷",p:30,svg:`<rect x="20" y="128" width="160" height="90" fill="#222"/><rect x="20" y="160" width="160" height="10" fill="#e33"/><path d="M20 128h160" stroke="#1d2340" stroke-width="4"/>`},
+  {id:"b_racing",cat:"clothes",layer:"cloth",n:"Racing suit",e:"🏎️",p:30,svg:`<rect x="20" y="130" width="160" height="90" fill="#ff9a3d"/><path d="M20 130h160" stroke="#1d2340" stroke-width="4"/><path d="M60 130v90M140 130v90" stroke="#fff" stroke-width="10"/><text x="100" y="170" text-anchor="middle" font-size="22" font-weight="700" fill="#1d2340" font-family="Fredoka,sans-serif">1</text>`},
+  {id:"b_hiking",cat:"shoes",n:"Hiking boots",e:"🥾",p:20,svg:`<g fill="#8a5a2b" ${K}><path d="M56 168h28v18h8q4 0 4 8H52v-26z"/><path d="M116 168h28v26H104q0-8 4-8h8z"/></g>`},
+  {id:"b_mask",cat:"glasses",n:"Hero mask",e:"🦹",p:20,svg:`<path d="M40 74q60-22 120 0v30q-60 14-120 0z" fill="#1d2340" opacity=".85"/><g fill="#fff"><ellipse cx="70" cy="92" rx="10" ry="8"/><ellipse cx="100" cy="76" rx="10" ry="8"/><ellipse cx="130" cy="92" rx="10" ry="8"/></g>`},
+  {id:"b_medal",cat:"jewel",n:"Gold medal",e:"🏅",p:25,svg:`<path d="M84 128l16 22 16-22" fill="none" stroke="#3d8bff" stroke-width="6"/><text x="100" y="172" text-anchor="middle" font-size="24">🏅</text>`},
+  {id:"b_watch",cat:"jewel",n:"Sports watch",e:"⌚",p:20,svg:`<text x="28" y="160" text-anchor="middle" font-size="22">⌚</text>`},
+  {id:"b_car",cat:"toy",n:"Racing car",e:"🏎️",p:25,svg:`<text x="172" y="186" text-anchor="middle" font-size="34">🏎️</text>`},
+  {id:"b_basket",cat:"toy",n:"Basketball",e:"🏀",p:15,svg:`<text x="174" y="182" text-anchor="middle" font-size="34">🏀</text>`},
+  {id:"b_puppy",cat:"toy",n:"Pet puppy",e:"🐕",p:30,svg:`<text x="174" y="182" text-anchor="middle" font-size="36">🐕</text>`},
+  {id:"b_plane",cat:"toy",n:"Toy plane",e:"✈️",p:20,svg:`<text x="176" y="110" text-anchor="middle" font-size="34">✈️</text>`}]};
+const ALLOWN=[...Object.values(THEMES).flatMap(t=>t.items),...POOLS.girl,...POOLS.boy];
+const genderOf=k=>k==="me"||k==="girlkid"?"girl":"boy";
+const poolFor=k=>{const g=genderOf(k);return [...Object.entries(THEMES).filter(([kk])=>kk!==k&&genderOf(kk)===g).flatMap(([,t])=>t.items),...POOLS[g]]};
+const themeKey=c=>c.role==="me"?"me":c.role==="partner"?"partner":c.girl?"girlkid":"boykid";
+const CATNAME={hat:"🎩 Hats",clothes:"👕 Clothes",shoes:"👟 Shoes",glasses:"🕶️ Glasses",jewel:"💎 Jewellery",toy:"🧸 Toys",color:"🎨 Colours"};
+SHOP.hat.items.push({id:"t_sweat",n:"Sporty headband",e:"🎾",p:15,svg:`<path d="M44 66q56-34 112 0" fill="none" stroke="#e33" stroke-width="10" stroke-linecap="round"/><path d="M44 66q56-34 112 0" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 8"/>`});
+SHOP.clothes.items.push({id:"t_skater",n:"Skater T-shirt",e:"🛹",p:25,layer:"cloth",svg:`<rect x="20" y="136" width="160" height="84" fill="#2fd6a0"/><path d="M20 136h160" stroke="#1d2340" stroke-width="4"/><text x="100" y="176" text-anchor="middle" font-size="26">🛹</text>`});
+SHOP.shoes.items.push({id:"t_hightops",n:"High-top trainers",e:"👟",p:25,svg:`<g fill="#6b3dff" ${K}><path d="M54 166h26v16h10q6 0 6 8H50v-24z"/><path d="M120 166h26v24H104q0-8 6-8h10z"/></g><path d="M52 192h44M104 192h44" stroke="#fff" stroke-width="4"/>`});
+SHOP.jewel.items.push({id:"t_band",n:"Leather wristband",e:"🤘",p:15,svg:`<rect x="16" y="146" width="28" height="12" rx="4" fill="#6b4226" stroke="#1d2340" stroke-width="2"/><circle cx="24" cy="152" r="2" fill="#ccc"/><circle cx="36" cy="152" r="2" fill="#ccc"/>`});
+const SLOTS=["hat","clothes","shoes","glasses","jewel","toy"];
+const STAGES=[["👶 Baby",0,.6],["🧒 Kid",40,.75],["🧑 Teen",120,.9],["🦸 Grown-up",250,1.05],["🗿 Giant",450,1.2]];
+const BARS=[["food","Food","#ff9a3d"],["fun","Fun","#ffd23d"],["energy","Energy","#5ad1ff"],["clean","Clean","#7be07b"]];
+const PARTNERS=[{name:"Plink",c:"#6ec8ff"},{name:"Krosh",c:"#ff9a3d"},{name:"Zorp",c:"#b98cff"}];
+const GIRLNAMES=["Zoe","Zuzu","Zara","Zizi","Zinnia","Zelda","Zia","Zola"];
+const BOYNAMES=["Zoomer","Zippy","Zane","Ziggy","Zeke","Zack","Zed","Zoltan"];
+const KIDCOLS=["#7be07b","#6ec8ff","#b98cff","#ff9ad5","#ffd34d","#ff9a3d","#7ff0d8"];
+const EGG_MS=30*60000;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const clamp=v=>Math.max(50,Math.min(100,v));
+let find=(cat,id)=>(SHOP[cat]&&SHOP[cat].items.find(i=>i.id===id))||ALLOWN.find(i=>i.cat===cat&&i.id===id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const stats=()=>({food:80,fun:80,energy:80,clean:80,asleep:false});
+
+/* ---------- save data ---------- */
+const fresh=()=>({v:2,zfam:3,born:Date.now(),coins:20,xp:0,owned:["green","ship"],place:"ship",egg:null,sel:"z",
+  chars:[{id:"z",role:"me",name:"Zenaya",col:"green",eyes:3,girl:true,wear:{},pos:null,...stats()},
+         {id:"p",role:"partner",name:"Zorp",col:"#b98cff",eyes:3,girl:false,wear:{},pos:null,...stats()}]});
+function migrate(o){
+  if(!o||!o.born)return fresh();
+  if(o.v===2)return o;
+  const n=fresh();
+  n.born=o.born;n.coins=o.coins||0;n.xp=o.xp||0;n.owned=o.owned||n.owned;
+  const w=o.wear||{};n.place=w.place||"ship";
+  const z=n.chars[0];
+  z.name=(o.name&&o.name!=="Zorp"&&o.name!=="Bubbles")?o.name:"Zenaya";z.col=w.color||"green";
+  ["food","fun","energy","clean","asleep"].forEach(k=>{if(o[k]!==undefined)z[k]=o[k]});
+  ["hat","clothes","glasses"].forEach(k=>{if(w[k])z.wear[k]=w[k]});
+  if(w.bling){if(SHOP.toy.items.some(i=>i.id===w.bling))z.wear.toy=w.bling;else z.wear.jewel=w.bling}
+  const f=o.fam||{};
+  if(f.partner){const p=n.chars[1];p.name=f.partner.c==="#b98cff"?"Glim":f.partner.name;p.col=f.partner.c}
+  (f.kids||[]).forEach((k,i)=>n.chars.push(kid(k.name,k.c,k.eyes,k.g==="girl",!!k.away,i)));
+  n.egg=f.egg||null;
+  return n;
+}
+function kid(name,c,eyes,girl,away,i){return {coins:30,owned:[],id:"k"+Date.now()+"_"+i+Math.floor(Math.random()*999),role:"kid",name,col:c,eyes:eyes||1,girl,away,wear:girl?{}:{hat:"cap"},pos:null,...stats()}}
+let st=null;try{st=JSON.parse(localStorage.getItem("vpet"))}catch(e){}
+st=migrate(st);
+if((st.zfam||0)<2){st.zfam=2;
+  st.chars.forEach(c=>{if(c.role==="me")c.name="Zenaya";if(c.role==="partner"&&c.col==="#b98cff")c.name="Zorp"});
+  let gi=0,bi=0;st.chars.filter(c=>c.role==="kid").forEach(c=>{c.name=c.girl?(GIRLNAMES[gi++]||"Zuzu"):(BOYNAMES[bi++]||"Ziggy")});}
+st.chars.forEach(c=>{["food","fun","energy","clean"].forEach(k=>c[k]=clamp(c[k]));if(c.coins===undefined)c.coins=30;if(!c.owned)c.owned=[]});
+if(st.all===undefined)st.all=true;
+if((st.zfam||0)<3){st.zfam=3;st.chars.forEach(c=>{if(c.role==="kid"&&c.name==="Zane"&&!st.chars.some(x=>x.name==="Zippy"))c.name="Zippy"})}
+const save=()=>{try{localStorage.setItem("vpet",JSON.stringify(st))}catch(e){}};
+
+const me=()=>st.chars.find(c=>c.role==="me");
+const partner=()=>st.chars.find(c=>c.role==="partner");
+const home=()=>st.chars.filter(c=>!c.away);
+const kidsHome=()=>st.chars.filter(c=>c.role==="kid"&&!c.away);
+const kidsAway=()=>st.chars.filter(c=>c.role==="kid"&&c.away);
+const byId=id=>st.chars.find(c=>c.id===id);
+function cur(){let c=byId(st.sel);if(!c||c.away){c=me();st.sel=c.id}return c}
+const stageOf=xp=>{let i=0;STAGES.forEach((s,j)=>{if(xp>=s[1])i=j});return i};
+const grown=()=>stageOf(st.xp)>=3;
+const colOf=c=>{const it=SHOP.color.items.find(i=>i.id===c.col)||ALLOWN.find(i=>i.cat==="color"&&i.id===c.col);return it?it.c:c.col};
+const flatCol=c=>colOf(c).replace("url(#rb)","#7be07b").replace("url(#sp)","#ff9ad5").replace("url(#camo)","#8a9a5b");
+const scaleOf=c=>c.role==="me"?STAGES[stageOf(st.xp)][2]:c.role==="partner"?1.35:.45;
+const avgOf=c=>(c.food+c.fun+c.energy+c.clean)/4;
+const NEED={food:"🍎",energy:"😴",clean:"🛁",fun:"⚽"};
+function needOf(c){if(c.asleep)return "";let k=null,v=30;["food","energy","clean","fun"].forEach(x=>{if(c[x]<v){v=c[x];k=x}});return k?NEED[k]:""}
+
+let msgT=0;const say=t=>{$("msg").textContent=t;msgT=4};
+function addXp(n){const b=stageOf(st.xp);st.xp+=n;const a=stageOf(st.xp);if(a>b){st.coins+=20;say(`🎉 ${me().name} grew into a ${STAGES[a][0].slice(3)}! +20 coins`)}}
+
+/* ---------- drawing an alien ---------- */
+const EYES={1:[[100,80,20]],2:[[76,86,14],[124,86,14]],3:[[70,92,11],[100,72,13],[130,92,11]]};
+function alien(c,opt={}){
+  const w=c.wear||{},sleep=c.asleep,avg=avgOf(c),dirty=c.clean<30;
+  const item=(cat)=>w[cat]&&find(cat,w[cat]);
+  const cl=item("clothes");
+  const E=EYES[c.eyes]||EYES[3];
+  const eyes=sleep?`<g fill="none" stroke="#1d2340" stroke-width="5" stroke-linecap="round">${E.map(([x,y,r])=>`<path d="M${x-r} ${y-2}q${r} ${r*.8} ${2*r} 0"/>`).join("")}</g>`
+    :E.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+5}" fill="#fff" stroke="#1d2340" stroke-width="3"/><circle cx="${x}" cy="${y+1}" r="${r-3}" fill="#1d2340"/><circle cx="${x+3}" cy="${y-3}" r="3" fill="#fff"/>`+(c.girl?`<path d="M${x-r} ${y-r-2}l-6-6M${x} ${y-r-5}v-8M${x+r} ${y-r-2}l6-6" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/>`:"")).join("");
+  const mouth=sleep?"M92 135h16":avg>60?"M78 128q22 22 44 0":avg>30?"M82 135h36":"M78 142q22 -18 44 0";
+  const body="M100 30c45 0 70 35 70 80s-25 72-70 72-70-27-70-72 25-80 70-80z";
+  const sw=opt.size||100;
+  return `<svg viewBox="0 -75 200 275" width="${sw}" aria-hidden="true">
+  ${opt.noShadow?"":'<ellipse cx="100" cy="194" rx="62" ry="8" fill="#000" opacity=".15"/>'}
+  ${cl&&cl.layer==="back"?cl.svg:""}
+  <path d="${body}" fill="${dirty?"#a4ad86":colOf(c)}"/>
+  ${cl&&cl.layer==="cloth"?`<g clip-path="url(#bc)">${cl.svg}</g>`:""}
+  <path d="${body}" fill="none" stroke="#1d2340" stroke-width="5"/>
+  ${item("shoes")?item("shoes").svg:""}
+  <path d="M75 40 60 8 M125 40 140 8" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="8" r="9" fill="#ffcf3d" stroke="#1d2340" stroke-width="4"/><circle cx="140" cy="8" r="9" fill="#ffcf3d" stroke="#1d2340" stroke-width="4"/>
+  ${eyes}
+  <circle cx="58" cy="118" r="10" fill="#b76bff" opacity=".5"/><circle cx="142" cy="118" r="10" fill="#b76bff" opacity=".5"/>
+  <path d="${mouth}" fill="none" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/>
+  ${cl&&cl.layer==="front"?cl.svg:""}
+  ${item("jewel")?item("jewel").svg:""}
+  ${item("glasses")&&!sleep?item("glasses").svg:""}
+  ${c.girl?'<g transform="rotate(20 146 50)"><path d="M146 50 122 36v28zM146 50 170 36v28z" fill="#ff3d8b" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/><circle cx="146" cy="50" r="7" fill="#ff7fc8" stroke="#1d2340" stroke-width="4"/></g>':""}
+  ${item("hat")?item("hat").svg:""}
+  ${item("toy")&&!sleep?item("toy").svg:""}
+  ${sleep?'<text x="150" y="40" font-size="26" fill="#1d2340" font-family="Fredoka">Zzz</text>':dirty?'<circle cx="60" cy="150" r="5" fill="#8a6b4a"/><circle cx="140" cy="60" r="4" fill="#8a6b4a"/><circle cx="120" cy="160" r="6" fill="#8a6b4a"/>':""}
+  </svg>`;
+}
+
+/* ---------- the scene ---------- */
+function defPos(c){
+  if(c.role==="me")return {x:.27,y:.74};
+  if(c.role==="partner")return {x:.71,y:.76};
+  const ks=kidsHome(),i=ks.indexOf(c),n=ks.length;
+  return {x:Math.max(.1,Math.min(.9,.5+(i-(n-1)/2)*.17)),y:.95};
+}
+const els={};
+function drawScene(){
+  let rb=$("roomBg");if(!rb){rb=document.createElement("div");rb.id="roomBg";$("scene").prepend(rb)}
+  const rm=st.room&&typeof ROOMS!=="undefined"?ROOMS.find(x=>x.id===st.room):null;
+  const rkey=rm?rm.id+(st.house[rm.id]||[]).join():"";
+  if(rb.dataset.key!==rkey){rb.dataset.key=rkey;
+    if(rm){const ids=st.house[rm.id]||[];
+      const SPOT={0:[23,52,130],1:[87,62,90],2:[11,22,64],3:[89,24,64],4:[50,30,56]};
+      const outdoor=rm.id==="garden"||rm.id==="pool";
+      rb.innerHTML=`<div class="wall" style="background:${rm.wall}"></div><div class="floor" style="background:${rm.floor}"></div>`+
+        (outdoor?`<span class="rf" style="left:84%;top:3%;font-size:46px">☀️</span><span class="rf" style="left:18%;top:6%;font-size:40px">☁️</span>`:`<div class="win">${rm.id==="disco"?"🌟":"🌙✨"}</div>`)+
+        (rm.id==="disco"?'<div class="dlights"></div>':"")+
+        ids.map((id,i)=>{const f=rm.f.find(x=>x[0]===id),idx=rm.f.indexOf(f),sp=SPOT[idx]||SPOT[i%5];return `<span class="rf" style="left:${sp[0]}%;top:${sp[1]}%;font-size:${sp[2]}px">${f[2]}</span>`}).join("")+(ids.length?"":`<span class="rf" style="left:50%;top:40%;font-size:15px;opacity:.7;width:60%;text-align:center">This room is empty! Buy furniture in 🌟 Extras</span>`);
+    }else rb.innerHTML="";
+    let rl=$("roomLabel");if(!rl){rl=document.createElement("div");rl.id="roomLabel";rl.className="rlabel";$("scene").appendChild(rl)}
+    rl.style.display=rm?"flex":"none";if(rm)rl.innerHTML=`📍 ${rm.e} ${rm.n} <button id="leaveRoom">🚪 Leave</button>`;}
+  let vh=$("veh");if(!vh){vh=document.createElement("div");vh.id="veh";$("scene").appendChild(vh)}
+  const vv=typeof VEHICLES!=="undefined"&&st.vehicle?VEHICLES.find(x=>x.id===st.vehicle):null;vh.textContent=vv?vv.e:"";
+  const sc=$("scene"),W=sc.clientWidth||400,H=W;
+  const showing=home();
+  Object.keys(els).forEach(id=>{if(!showing.some(c=>c.id===id)){els[id].remove();delete els[id]}});
+  showing.forEach(c=>{
+    let el=els[c.id];
+    if(!el){el=document.createElement("div");el.className="ch";el.dataset.id=c.id;sc.appendChild(el);els[c.id]=el;hookDrag(el)}
+    const w=Math.round(W*.46*scaleOf(c));
+    const nd=needOf(c),key=[w,c.col,c.eyes,c.girl,c.asleep,c.clean<30,Math.floor(avgOf(c)/30),JSON.stringify(c.wear),c.name,nd].join("|");
+    if(el.dataset.key!==key){el.dataset.key=key;el.style.width=w+"px";el.innerHTML=alien(c,{size:w})+`<span class="tag">${esc(c.name)}</span>`+(nd?`<span class="need">${nd}</span>`:"")}
+    if(!el.classList.contains("drag")){const p=c.pos||defPos(c);el.style.left=(p.x*100)+"%";el.style.top=(p.y*H)+"px"}
+    el.style.zIndex=c.role==="kid"?20:10;
+    el.classList.toggle("sel",c.id===st.sel);
+  });
+}
+function hookDrag(el){
+  let sx,sy,moved=false,id=null;
+  el.addEventListener("pointerdown",e=>{id=e.pointerId;sx=e.clientX;sy=e.clientY;moved=false;el.setPointerCapture(id)});
+  el.addEventListener("pointermove",e=>{
+    if(e.pointerId!==id)return;
+    if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)<8)return;
+    moved=true;el.classList.add("drag");
+    const r=$("scene").getBoundingClientRect(),c=byId(el.dataset.id);if(!c)return;
+    const x=Math.max(.06,Math.min(.94,(e.clientX-r.left)/r.width)),yy=Math.max(.3,Math.min(1.02,(e.clientY-r.top+el.offsetHeight*.45)/r.height));
+    c.pos={x,y:yy};el.style.left=(x*100)+"%";el.style.top=(yy*r.height)+"px";
+  });
+  const up=e=>{if(e.pointerId!==id)return;id=null;el.classList.remove("drag");
+    const c=byId(el.dataset.id);if(!c)return;
+    if(!moved){if(st.sel!==c.id){st.sel=c.id;say(`You're looking after ${c.name} now 👆`)}else tickle(c)}
+    draw()};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+}
+function tickle(c){
+  if(c.asleep){say(`Shh! ${c.name} is sleeping.`);return}
+  const m=me().name,p=partner()?partner().name:"";
+  const lines=c.role==="kid"?[`${c.name} says: "I love you, Mummy ${m}!" 💚`,`${c.name} giggles! 😆`,`${c.name} does a little baby dance! 💃`,`${c.name} wants a cuddle! 🤗`]
+    :c.role==="partner"?[`${c.name} says: "I love you, ${m}!" 💜`,`${c.name} does a funny space dance! 🕺`,`${c.name} says: "Blip blop! You're the best!" ✨`]
+    :[`${c.name}: "Blip blop! That tickles!" 😆`,`${c.name} giggles! 💚`,p?`${c.name} says: "Where's ${p}?" 💞`:`${c.name} spins around! 🌀`];
+  c.fun=clamp(c.fun+3);if(Math.random()<.3)c.coins+=1;say(pick(lines));floatAt(c,pick(["💚","💖","✨","😆"]));
+}
+function floatAt(c,em){
+  const el=els[c.id];if(!el)return;const f=document.createElement("div");f.className="float";f.textContent=em;
+  f.style.left=el.style.left;f.style.top=(parseFloat(el.style.top)-el.offsetHeight*.7)+"px";$("scene").appendChild(f);setTimeout(()=>f.remove(),1700);
+}
+
+/* ---------- main draw ---------- */
+function draw(){
+  const c=cur();
+  drawScene();
+  $("who").innerHTML=home().map(h=>`<button role="tab" aria-selected="${h.id===st.sel}" class="${h.id===st.sel?"sel":""}" data-id="${h.id}">${h.role==="me"?"💚":h.role==="partner"?"💜":h.girl?"🎀":"🧢"} ${esc(h.name)}${h.asleep?" 💤":needOf(h)?" "+needOf(h):""}</button>`).join("");
+  if(document.activeElement!==$("nm"))$("nm").value=c.name;
+  $("bars").innerHTML=BARS.map(([k,l,col])=>`<div class="bar"><span>${l}</span><div class="track"><div class="fill" style="width:${c[k]}%;background:${col}"></div></div></div>`).join("");
+  const si=stageOf(st.xp),s=STAGES[si],nx=STAGES[si+1];
+  $("stageName").textContent=`${me().name}: `+(nx?`${s[0]} → ${nx[0].slice(3)}`:`${s[0]} (fully grown!)`);
+  $("growFill").style.width=(nx?Math.round((st.xp-s[1])/(nx[1]-s[1])*100):100)+"%";
+  $("coins").textContent="🪙 "+st.coins;$("myCoins").textContent=`💰 ${c.name}: ${c.coins}`;
+  $("ownBtn").textContent=`🛍️ ${c.name}'s shop`;
+  const rmm=st.room&&typeof ROOMS!=="undefined"?ROOMS.find(x=>x.id===st.room):null;
+  $("stage").style.background=rmm?rmm.sbg:find("place",st.place||"ship").bg;
+  if(msgT<=0){const n=c.name,a=avgOf(c);
+    const other=home().find(h=>h.id!==c.id&&needOf(h));
+    if(a>50&&!c.asleep&&other){$("msg").textContent=`${other.name} needs you! ${needOf(other)} Tap them 👆`}else
+    $("msg").textContent=c.asleep?`${n} is sleeping...`:c.food<25?`${n} is hungry! ☄️`:c.energy<25?`${n} is tired... 😴`:c.clean<25?`${n} is smelly! 🛁`:c.fun<25?`${n} is bored! ⚽`:a>70?`${n} is super happy! 💖`:`${n} is OK.`}
+  const mins=Math.floor((Date.now()-st.born)/60000);
+  $("age").textContent=`${me().name} is ${mins<60?mins+" minutes":mins<2880?Math.floor(mins/60)+" hours":Math.floor(mins/1440)+" days"} old`;
+  const allMode=st.all&&home().length>1;
+  $("allBtn").style.display=home().length>1?"":"none";
+  $("allBtn").textContent=allMode?"💚 Looking after: EVERYONE (tap to choose one)":`👆 Looking after: just ${c.name} (tap for everyone)`;
+  $("allBtn").style.background=allMode?"#c9f5c0":"#fff";
+  $("sleep").textContent=allMode?(home().some(h=>!h.asleep)?"😴 Bedtime":"☀️ Wake up"):(c.asleep?"☀️ Wake up":"😴 Sleep");
+  $("famTitle").textContent=`💞 ${me().name}'s family`;
+  drawFam();
+  if($("extras").classList.contains("on"))$("xcoins").textContent=`🪙 The family has ${st.coins} coins`;
+  if($("shop").classList.contains("on"))drawShop();
+  save();
+}
+
+/* ---------- care buttons ---------- */
+function act(k){
+  if(st.all&&home().length>1)return actAll(k);
+  const c=cur(),n=c.name;
+  if(c.asleep&&k!=="sleep"){say(`Shh! ${n} is sleeping.`);return}
+  if(k==="feed"){if(c.food>95){say(`${n} is full! 😋`);return}c.food=clamp(c.food+25);c.clean=clamp(c.clean-5);addXp(2);say(`${n}: "Yum, space snacks!" 🌠`);floatAt(c,"😋")}
+  if(k==="play"){if(c.energy<10){say(`${n} is too tired to play...`);return}c.fun=clamp(c.fun+25);c.energy=clamp(c.energy-15);c.food=clamp(c.food-10);c.clean=clamp(c.clean-10);st.coins+=3;c.coins+=3;addXp(3);say(`Zoom zoom! ${n} had fun! +3 🪙 and +3 💰 for ${n}`);floatAt(c,"⚽")}
+  if(k==="sleep"){c.asleep=!c.asleep;say(c.asleep?`Goodnight, ${n}! 🌙`:`Good morning, ${n}! ☀️`)}
+  if(k==="wash"){c.clean=100;c.fun=clamp(c.fun-5);addXp(2);say(`${n} is squeaky clean! 🫧`);floatAt(c,"🫧")}
+  draw();
+}
+function actAll(k){
+  const all=home(),awake=all.filter(c=>!c.asleep);
+  if(k==="sleep"){const anyAwake=awake.length>0;all.forEach(c=>c.asleep=anyAwake);say(anyAwake?"Goodnight, everyone! 🌙":"Good morning, everyone! ☀️");all.forEach(c=>floatAt(c,anyAwake?"💤":"☀️"));draw();return}
+  if(!awake.length){say("Everyone is asleep! Tap ☀️ Wake up first.");return}
+  awake.forEach(c=>{
+    if(k==="feed"){c.food=clamp(c.food+25);c.clean=clamp(c.clean-5)}
+    if(k==="play"){c.fun=clamp(c.fun+25);c.energy=clamp(c.energy-15);c.food=clamp(c.food-10);c.clean=clamp(c.clean-10)}
+    if(k==="wash"){c.clean=100;c.fun=clamp(c.fun-5)}
+  });
+  if(k==="play"){st.coins+=3;awake.forEach(c=>c.coins+=1)}
+  addXp(k==="play"?3:2);
+  const e={feed:"😋",play:"⚽",wash:"🫧"}[k];
+  say({feed:"Yum! Everyone had space snacks! 🌠",play:"Zoom zoom! Everyone played! +3 🪙 and +1 💰 each",wash:"Everyone is squeaky clean! 🫧"}[k]+(awake.length<all.length?" (except the sleepy ones 😴)":""));
+  draw();awake.forEach((c,i)=>setTimeout(()=>floatAt(c,e),i*120));
+}
+$("allBtn").addEventListener("click",()=>{st.all=!st.all;say(st.all?"Now the buttons look after everyone at once! 💚":`Now the buttons look after just ${cur().name} 👆`);draw()});
+["feed","play","sleep","wash"].forEach(k=>$(k).addEventListener("click",()=>act(k)));
+$("who").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.sel=b.dataset.id;const c=cur();say(`You're looking after ${c.name} now 👆`);draw()});
+$("nm").addEventListener("input",()=>{const v=$("nm").value.trim();if(v){cur().name=v;draw()}});
+$("nm").addEventListener("blur",()=>{if(!$("nm").value.trim())$("nm").value=cur().name});
+$("scene").addEventListener("click",e=>{if(e.target.id==="leaveRoom"){st.room=null;say("🚪 The family went back outside! 🌌");draw();if($("extras").classList.contains("on"))drawExtras()}});
+$("tidy").addEventListener("click",()=>{st.chars.forEach(c=>c.pos=null);say("Everyone is back in their place! ↩️");draw()});
+
+/* ---------- family time ---------- */
+const FAM=[
+ {id:"hug",e:"🤗",n:"Group hug",fx:{fun:15},msg:"Everyone has a big group hug! 🤗💞",fl:"💞"},
+ {id:"dance",e:"💃",n:"Family dance",fx:{fun:25,energy:-10},coins:5,msg:"The whole family dances! 💃🕺 +5 coins",fl:"🎵"},
+ {id:"picnic",e:"🧺",n:"Space picnic",fx:{food:35,fun:10},cost:10,msg:"A yummy space picnic! 🧺🍓 (-10 coins)",fl:"🍓"},
+ {id:"tag",e:"🏃",n:"Play tag",fx:{fun:25,energy:-15,clean:-10},coins:5,msg:"Tag, you're it! 🏃💨 +5 coins",fl:"💨"},
+ {id:"movie",e:"🎬",n:"Movie night",fx:{fun:15,energy:10},msg:"Popcorn and a movie together! 🍿🎬",fl:"🍿"},
+ {id:"bath",e:"🛁",n:"Bath time",fx:{clean:100},msg:"Splish splash, everyone is clean! 🛁🫧",fl:"🫧"},
+ {id:"bed",e:"🌙",n:"Bedtime",bed:1,msg:"Goodnight, everyone! 🌙✨",fl:"💤"},
+ {id:"wake",e:"☀️",n:"Wake everyone",wake:1,msg:"Good morning, family! ☀️",fl:"☀️"}];
+$("famList").innerHTML=FAM.map(f=>`<button data-f="${f.id}"><span>${f.e}</span>${f.n}${f.cost?` (🪙${f.cost})`:""}</button>`).join("");
+$("famBtn").addEventListener("click",()=>{if(home().length<2){say(`${me().name} needs a family first! 💞`);return}$("fam").classList.add("on")});
+$("famClose").addEventListener("click",()=>$("fam").classList.remove("on"));
+$("famList").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const f=FAM.find(x=>x.id===b.dataset.f);$("fam").classList.remove("on");
+  const all=home();
+  if(f.wake){all.forEach(c=>c.asleep=false)}
+  else if(f.bed){all.forEach(c=>c.asleep=true)}
+  else{
+    const awake=all.filter(c=>!c.asleep);
+    if(awake.length<2){say("Most of the family is asleep! Try ☀️ Wake everyone.");draw();return}
+    if(f.cost&&st.coins<f.cost){say(`You need ${f.cost-st.coins} more coins! 🪙`);draw();return}
+    if(f.fx.energy<0&&awake.some(c=>c.energy<10)){say("Someone is too tired for that! 😴");draw();return}
+    if(f.cost)st.coins-=f.cost;if(f.coins)st.coins+=f.coins;
+    awake.forEach(c=>Object.entries(f.fx).forEach(([k,v])=>c[k]=k==="clean"&&v===100?100:clamp(c[k]+v)));
+    addXp(3);
+  }
+  say(f.msg);draw();
+  all.forEach((c,i)=>{const el=els[c.id];if(!el)return;if(!f.bed){el.classList.remove("jump");void el.offsetWidth;el.classList.add("jump");setTimeout(()=>el.classList.remove("jump"),1600)}setTimeout(()=>floatAt(c,f.fl),i*150)});
+});
+
+/* ---------- family panel ---------- */
+let picking=false,sending=false;
+function drawFam(){
+  const b=$("famBody"),m=me(),p=partner(),n=esc(m.name);
+  if(!p||picking){b.innerHTML=`<p>Who should ${n} be with? 💖</p><div class="picks">${PARTNERS.map((q,i)=>`<button data-p="${i}">${alien({col:q.c,eyes:3,wear:{},food:90,fun:90,energy:90,clean:90},{size:64,noShadow:1})}${q.name}</button>`).join("")}</div>${picking&&p?'<button class="small" id="keep" style="margin-top:10px">Never mind, keep '+esc(p.name)+'</button>':""}`;return}
+  const kh=kidsHome(),ka=kidsAway();
+  let h=`<p>${n} 💞 ${esc(p.name)}</p>`;
+  if(kh.length||st.egg){
+    h+=`<p><b>${sending?"Tap a kid to send to Grandma's planet 🪐":"Kids"}</b></p><div class="row">${kh.map(k=>`<button class="mem" data-k="${k.id}"${sending?' style="outline:3px dashed #b98cff;border-radius:12px"':""}>${alien(k,{size:52,noShadow:1})}${esc(k.name)}</button>`).join("")}`;
+    if(st.egg){const s=Math.max(0,Math.ceil((st.egg-Date.now())/1000));h+=`<div class="mem"><span class="wobble" style="font-size:42px">🥚</span>${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</div>`}
+    h+=`</div>`;
+  }
+  if(!grown()&&!st.egg&&!kh.length)h+=`<p style="font-size:15px;opacity:.8">When ${n} grows up into a <b>🦸 Grown-up</b>, they can have alien babies! 🥚</p>`;
+  else if(kh.length>=6)h+=`<p>What a big happy family! 🏡</p>`;
+  else if(!st.egg)h+=`<button id="egg">🥚 Have a surprise baby (🪙 30)</button>`;
+  else h+=`<p style="font-size:15px">The egg is hatching soon... 🐣</p>`;
+  if(kh.length&&!sending)h+=`<div><button class="small" id="send" style="margin-top:8px;background:#e9e1ff">🚀 Send a kid to Grandma's</button></div>`;
+  if(sending)h+=`<div><button class="small" id="unsend" style="margin-top:8px">Never mind</button></div>`;
+  if(ka.length)h+=`<p style="margin-top:14px"><b>👵 At Grandma's planet 🪐</b></p><div class="row">${ka.map(k=>`<div class="mem">${alien(k,{size:44,noShadow:1})}${esc(k.name)}<button class="small" data-home="${k.id}" style="font-size:13px;min-height:36px;margin-top:4px">🏠 Bring home</button></div>`).join("")}</div>`;
+  h+=`<div><button class="small" id="change" style="margin-top:12px">💔 Change partner</button></div>`;
+  b.innerHTML=h;
+}
+$("famBody").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const m=me().name;
+  if(t.id==="send")sending=true;
+  else if(t.id==="unsend")sending=false;
+  else if(t.dataset.home){const k=byId(t.dataset.home);if(kidsHome().length>=6){say("The house is full! 🏡");return}k.away=false;k.pos=null;say(`🏠 ${k.name} is back home! Yay! 💚`)}
+  else if(t.dataset.k&&sending){const k=byId(t.dataset.k);k.away=true;sending=false;if(st.sel===k.id)st.sel="z";say(`🚀 ${k.name} flew to Grandma's planet. Grandma will take good care of ${k.name}! 👵💕`)}
+  else if(t.dataset.k){st.sel=t.dataset.k;say(`You're looking after ${byId(t.dataset.k).name} now 👆`)}
+  else if(t.id==="change")picking=true;
+  else if(t.id==="keep")picking=false;
+  else if(t.dataset.p){const q=PARTNERS[+t.dataset.p];let p=partner();picking=false;
+    if(p&&p.name===q.name&&p.col===q.c){say(`${m} and ${q.name} are still together! 💞`)}
+    else if(p){p.name=q.name;p.col=q.c;say(`💞 ${m} is now with ${q.name}!`)}
+    else{st.chars.push({id:"p",role:"partner",name:q.name,col:q.c,eyes:3,girl:false,wear:{},pos:null,...stats()});st.coins+=30;say(`💒 ${m} and ${q.name} got married! +30 coins`)}}
+  else if(t.id==="egg"){if(st.coins<30){say(`You need ${30-st.coins} more coins for an egg! 🪙`);return}st.coins-=30;st.egg=Date.now()+EGG_MS;say("🥚 A surprise egg! 🎁 Will it be a girl or a boy? Find out in 30 minutes!")}
+  draw();
+});
+function hatch(){
+  if(!st.egg||Date.now()<st.egg)return;
+  const girl=Math.random()<.5,used=st.chars.map(c=>c.name),free=(girl?GIRLNAMES:BOYNAMES).filter(x=>!used.includes(x));
+  const k=kid(pick(free.length?free:["Baby"]),pick(KIDCOLS),1+Math.floor(Math.random()*3),girl,false,0);
+  st.chars.push(k);st.egg=null;st.coins+=10;say(`🐣 It's a ${girl?"girl! 🎀":"boy! 🧢"} Say hello to ${k.name}! +10 coins`);
+}
+
+const STYLE={party:"g",cap:"tb",top:"b",wiz:"b",crown:"g",helmet:"tb",tiara:"g",flowers:"g",bunny:"g",unicorn:"g",beanie:"tb",backcap:"tb",phones:"tb",t_sweat:"t",
+ bow:"b",scarf:"t",tee:"tb",dress:"g",suit:"tb",cape:"b",tutu:"g",princess:"g",sweater:"g",hoodie:"tb",football:"tb",dungarees:"t",t_skater:"t",
+ trainers:"tb",pinkshoes:"g",sparkshoes:"g",wellies:"t",boots:"tb",skates:"tg",slippers:"g",t_hightops:"t",
+ shades:"tb",hearts:"g",mono:"b",stars:"g",pinkspecs:"g",butterfly:"g",goggles:"tb",
+ hoops:"g",pearls:"g",heartneck:"g",bag:"g",crownring:"g",bracelet:"tg",t_band:"t",
+ wand:"g",ball:"tb",skate:"tb",pad:"tb",teddy:"g",balloon:"gt",kite:"tb",yoyo:"tb",
+ green:"gtb",blue:"b",purple:"g",pink:"g",gold:"b",rainbow:"g",lilac:"g",peach:"g",mint:"gt",sparkle:"g",grey:"tb",orange:"tb",camo:"tb"};
+const STYLES=[["all","✨ Everything"],["g","🎀 Girl stuff"],["t","🛹 Tomboy stuff"],["b","🚀 Boy stuff"]];
+let fstyle="all";
+/* ---------- shops ---------- */
+let tab="food",mode="family";
+function openShop(m){const sh=$("shop");if(sh.classList.contains("on")&&mode===m){sh.classList.remove("on");return}mode=m;tab=m==="family"?"food":null;sh.classList.add("on");drawShop();sh.scrollIntoView({behavior:"smooth",block:"start"})}
+function drawShop(){
+  const c=cur(),sh=$("shop");
+  if(mode==="own"){
+    const tk=themeKey(c),th=THEMES[tk],pool=poolFor(tk),every=[...th.items,...pool],cats=Object.keys(CATNAME).filter(k=>every.some(i=>i.cat===k));if(!cats.includes(tab))tab=th.items[0].cat;
+    sh.dataset.g=genderOf(tk);$("styles").style.display="none";
+    sh.style.background=th.bg;sh.style.setProperty("--shop",th.col);
+    $("shopTitle").textContent=genderOf(tk)==="girl"?`💖 ${c.name}'s ${th.t} ✨`:`🚀 ${c.name}'s ${th.t} ⚡`;
+    $("shopFor").innerHTML=`💰 ${esc(c.name)} has <b>${c.coins}</b> coins<button id="gift">🎁 Give 10 family coins</button>`;
+    $("shopHint").textContent=`⭐ = ${c.name}'s favourites. Things bought here belong only to ${c.name} and are paid with ${c.name}'s own coins. ${c.name} earns coins by playing ⚽, the star game ⭐ and tickles 😆. (The 🏡 Family shop has everything for everyone!)`;
+    $("tabs").innerHTML=cats.map(k=>`<button data-t="${k}" class="${k===tab?"sel":""}">${CATNAME[k]}</button>`).join("");
+    const mine=th.items.filter(i=>i.cat===tab),rest=pool.filter(i=>i.cat===tab);
+    $("items").innerHTML=[...mine,...rest].map(i=>{
+      const own=c.owned.includes(i.id),wear=i.cat==="color"?c.col===i.id:c.wear[i.cat]===i.id;
+      const cls=["item",own?"own":"",wear?"wear":"",!own&&c.coins<i.p?"poor":""].join(" ");
+      return `<button class="${cls}" data-i="${i.id}"><span class="em">${i.e}</span><span>${mine.includes(i)?"⭐ ":""}${i.n}</span><span class="pr">${wear?"Wearing ✓":own?"Owned":"💰 "+i.p}</span></button>`;
+    }).join("");
+    return;
+  }
+  sh.style.background="";sh.style.removeProperty("--shop");delete sh.dataset.g;
+  if(!SHOP[tab]&&tab!=="rare")tab="food";
+  $("shopTitle").textContent="🏡 Family shop";
+  $("shopFor").textContent=tab==="place"?"Places are for the whole family 🏡":`Shopping for ${c.name} 👆 with family coins 🪙`;
+  $("shopHint").textContent="Buy something once and anyone in the family can wear it. Tap it again to take it off. Food is for whoever you've chosen.";
+  $("tabs").innerHTML=Object.keys(SHOP).map(k=>`<button data-t="${k}" class="${k===tab?"sel":""}">${SHOP[k].t}</button>`).join("")+`<button data-t="rare" class="${tab==="rare"?"sel":""}">✨ Rare</button>`;
+  if(tab==="rare"){$("styles").style.display="none";$("shopFor").textContent=`Rare items from 🎁 mystery boxes, for ${c.name} 👆`;$("items").innerHTML=RARE.map(i=>{const own=st.rare.includes(i.id),wear=c.wear[i.cat]===i.id;return `<button class="item ${own?"own":"poor"} ${wear?"wear":""}" data-i="${i.id}"><span class="em">${own?i.e:"❓"}</span><span>${own?i.n:"???"}</span><span class="pr">${wear?"Wearing ✓":own?i.rar:"🎁 Mystery box"}</span></button>`}).join("");return}
+  const filt=tab!=="food"&&tab!=="place";
+  $("styles").style.display=filt?"":"none";
+  $("styles").innerHTML=STYLES.map(([k,l])=>`<button data-s="${k}" class="${k===fstyle?"sel":""}">${l}</button>`).join("");
+  $("items").innerHTML=SHOP[tab].items.filter(i=>!filt||fstyle==="all"||(STYLE[i.id]||"gtb").includes(fstyle)).map(i=>{
+    const own=st.owned.includes(i.id)||(tab==="color"&&i.p===0)||(tab==="place"&&i.p===0);
+    const wear=tab==="color"?c.col===i.id:tab==="place"?st.place===i.id:tab==="food"?false:c.wear[tab]===i.id;
+    const label=tab==="food"?`🪙 ${i.p}`:wear?(tab==="place"?"Here ✓":"Wearing ✓"):own?"Owned":`🪙 ${i.p}`;
+    const cls=["item",own&&tab!=="food"?"own":"",wear?"wear":"",!own&&st.coins<i.p?"poor":""].join(" ");
+    return `<button class="${cls}" data-i="${i.id}"><span class="em">${i.e}</span><span>${i.n}</span><span class="pr">${label}</span></button>`;
+  }).join("");
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tab=b.dataset.t;drawShop()}});
+$("styles").addEventListener("click",e=>{const b=e.target.closest("button");if(b){fstyle=b.dataset.s;drawShop()}});
+$("shopFor").addEventListener("click",e=>{if(e.target.id!=="gift")return;const c=cur();if(st.coins<10){say(`The family needs ${10-st.coins} more coins 🪙`);return}st.coins-=10;c.coins+=10;say(`🎁 ${c.name} got 10 coins! Thank you!`);floatAt(c,"💰");draw()});
+$("items").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const c=cur(),n=c.name;
+  if(mode==="own"){
+    const it=ALLOWN.find(i=>i.id===b.dataset.i);if(!it)return;
+    const own=c.owned.includes(it.id);
+    if(!own){if(c.coins<it.p){say(`${n} needs ${it.p-c.coins} more coins! 💰`);return}c.coins-=it.p;c.owned.push(it.id)}
+    if(it.cat==="color"){c.col=it.id;say(`${n} is now ${it.n.toLowerCase()}! ${it.e}`);floatAt(c,it.e);draw();return}
+    if(own&&c.wear[it.cat]===it.id){delete c.wear[it.cat];say(`${n} took it off!`)}
+    else{c.wear[it.cat]=it.id;say(own?`${n} looks great! ${it.e}`:`${n} bought the ${it.n.toLowerCase()}! ${it.e}`);floatAt(c,"✨")}
+    draw();return;
+  }
+  if(tab==="rare"){const it=RARE.find(i=>i.id===b.dataset.i);if(!st.rare.includes(it.id)){say("Win this in a 🎁 mystery box (🌟 Extras)!");return}
+    if(c.wear[it.cat]===it.id){delete c.wear[it.cat];say(`${n} took it off!`)}else{c.wear[it.cat]=it.id;say(`${n} looks amazing in the ${it.n.toLowerCase()}! ${it.e}`);floatAt(c,"✨")}draw();return}
+  const it=find(tab,b.dataset.i);
+  if(tab==="food"){
+    if(c.asleep){say(`Shh! ${n} is sleeping.`);return}
+    if(st.coins<it.p){say(`You need ${it.p-st.coins} more coins! 🪙`);return}
+    st.coins-=it.p;Object.entries(it.fx).forEach(([k,v])=>c[k]=clamp(c[k]+v));addXp(it.xp);
+    say(it.id==="potion"?`${me().name} feels taller! 🧪`:`${n}: "Mmm, ${it.n.toLowerCase()}!" ${it.e}`);floatAt(c,it.e);draw();return;
+  }
+  const own=st.owned.includes(it.id)||it.p===0;
+  if(!own){if(st.coins<it.p){say(`You need ${it.p-st.coins} more coins! 🪙`);return}st.coins-=it.p;st.owned.push(it.id)}
+  if(tab==="place"){st.place=it.id;say(own?`Off to the ${it.n.toLowerCase()}! ${it.e}`:`You bought the ${it.n.toLowerCase()}! ${it.e}`)}
+  else if(tab==="color"){c.col=it.id;say(`${n} is now ${it.n.toLowerCase()}! ${it.e}`)}
+  else if(c.wear[tab]===it.id&&own){delete c.wear[tab];say(`${n} took it off!`)}
+  else{c.wear[tab]=it.id;say(own?`${n} looks great! ${it.e}`:`${n} got the ${it.n.toLowerCase()}! ${it.e}`);floatAt(c,"✨")}
+  draw();
+});
+$("shopBtn").addEventListener("click",()=>openShop("family"));
+$("ownBtn").addEventListener("click",()=>openShop("own"));
+$("shopClose").addEventListener("click",()=>$("shop").classList.remove("on"));
+
+/* ---------- star game ---------- */
+const GAME_LEN=60;
+const KINDS=[["star","⭐",1,62],["gold","🌟",3,15],["rainbow","🌈",5,6],["heart","💖",0,5],["comet","☄️",5,7],["rock","🪨",-1,5]];
+let gT=null,spawnT=null,score=0,left=GAME_LEN,combo=0,lastHit=0,playing=false,elapsed=0;
+function pt(x,y,txt,col){const d=document.createElement("div");d.className="pt";d.textContent=txt;d.style.left=x+"px";d.style.top=y+"px";d.style.color=col||"#fff";$("sky").appendChild(d);setTimeout(()=>d.remove(),850)}
+function showScore(){$("mgScore").textContent="⭐ "+score;$("mgCombo").textContent=combo>=3?`🔥 x${combo}`:"";$("mgTime").textContent="⏱ "+left}
+function spawn(){
+  if(!playing)return;
+  const sky=$("sky"),W=sky.clientWidth,H=sky.clientHeight,prog=elapsed/GAME_LEN;
+  let r=Math.random()*100,k=KINDS[0];for(const kk of KINDS){if(r<kk[3]){k=kk;break}r-=kk[3]}
+  const b=document.createElement("button");b.className="star";b.textContent=k[1];b.dataset.k=k[0];b.setAttribute("aria-label",k[0]);
+  if(k[0]==="comet"){b.classList.add("comet");b.style.left="-60px";b.style.top=(10+Math.random()*60)+"%";b.style.setProperty("--zx",(W+120)+"px");b.style.setProperty("--d","3s")}
+  else if(k[0]==="rainbow"||k[0]==="heart"){b.classList.add("tricky","slide");const fromLeft=Math.random()<.5;b.style.left=fromLeft?"-60px":(W+10)+"px";b.style.top=(10+Math.random()*70)+"%";b.style.setProperty("--zx",(fromLeft?1:-1)*(W+80)+"px");b.style.setProperty("--d","3.6s")}
+  else{b.style.left=(Math.random()*(W-80))+"px";b.style.top=(Math.random()*(H-80))+"px";b.style.setProperty("--dx",(Math.random()*60-30)+"px");b.style.setProperty("--dy",(Math.random()*60-30)+"px");b.style.setProperty("--d",(1.5+Math.random()*2)+"s")}
+  b.addEventListener("pointerdown",e=>{e.preventDefault();hit(b,e)});
+  sky.appendChild(b);
+  const life=k[0]==="comet"?3200:k[0]==="rock"?2600:(k[0]==="rainbow"||k[0]==="heart")?3800:4200;
+  setTimeout(()=>{if(b.isConnected){b.classList.add("bye");setTimeout(()=>b.remove(),300)}},life);
+  clearTimeout(spawnT);spawnT=setTimeout(spawn,520*(0.7+Math.random()*.6));
+}
+function hit(b,e){
+  if(!playing||b.dataset.done)return;b.dataset.done=1;
+  const r=$("sky").getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=b.dataset.k,now=performance.now();
+  b.classList.add("bye");setTimeout(()=>b.remove(),300);
+  if(k==="rock"){score=Math.max(0,score-1);combo=0;pt(x,y,"-1 💥","#ff6b6b");if(navigator.vibrate)try{navigator.vibrate(80)}catch(_){};showScore();return}
+  combo=now-lastHit<2000?combo+1:1;lastHit=now;
+  if(k==="heart"){left+=3;pt(x,y,"+3 sec 💖","#ff9ad5")}
+  else{const v=KINDS.find(q=>q[0]===k)[2];score+=v;pt(x,y,"+"+v,k==="star"?"#fff":"#ffcf3d")}
+  if(combo>0&&combo%5===0){score+=2;pt(x,y-30,`🔥 Combo x${combo}! +2`,"#ffcf3d")}
+  showScore();
+}
+function startGame(){
+  score=0;left=GAME_LEN;combo=0;elapsed=0;playing=true;$("sky").innerHTML="";$("mgEnd").style.display="none";$("mg").classList.add("on");showScore();
+  clearInterval(gT);gT=setInterval(()=>{left--;elapsed++;showScore();if(left<=0)endGame()},1000);
+  spawn();
+}
+function endGame(){
+  playing=false;clearInterval(gT);clearTimeout(spawnT);
+  const gc=cur();st.coins+=score;gc.coins+=score;addXp(5);
+  const rec=score>(st.starBest||0);if(rec)st.starBest=score;
+  setTimeout(()=>{$("sky").innerHTML="";
+    $("mgText").innerHTML=`${rec&&score>0?"🎉 NEW RECORD! 🎉<br>":""}You scored ${score} ⭐<br><span style="font-size:18px">+${score} 🪙 for the family · +${score} 💰 for ${esc(gc.name)}<br>🏆 Best: ${st.starBest||0}</span>`;
+    $("mgEnd").style.display="flex";draw()},400);
+}
+$("game").addEventListener("click",()=>{
+  const c=cur();
+  if(c.asleep){say(`Shh! ${c.name} is sleeping.`);return}
+  c.energy=clamp(c.energy-15);c.fun=clamp(c.fun+20);
+  startGame();
+});
+$("mgAgain").addEventListener("click",()=>{const c=cur();c.energy=clamp(c.energy-10);startGame()});
+$("mgClose").addEventListener("click",()=>{$("mg").classList.remove("on");say("That was fun! ⭐")});
+
+/* ---------- extras: house, boxes, vehicles, trophies, days out, piggy bank ---------- */
+const RARE=[
+ {id:"r_goldcrown",cat:"hat",n:"Golden crown",e:"👑",rar:"Rare",svg:`<path d="M56 42 56 -10 78 14 100 -24 122 14 144 -10 144 42z" fill="#ffd700" ${K}/><g fill="#fff8b0"><circle cx="100" cy="-4" r="5"/><circle cx="78" cy="22" r="4"/><circle cx="122" cy="22" r="4"/></g><text x="100" y="34" text-anchor="middle" font-size="14">💎</text>`},
+ {id:"r_lava",cat:"hat",n:"Lava hat",e:"🌋",rar:"Rare",svg:`<path d="M62 44 100 -30 138 44z" fill="#5a2a1a" ${K}/><path d="M86 -2 100 -30 114 -2q-6 8-14 0t-14 0z" fill="#ff5a1a"/>`},
+ {id:"r_galaxy",cat:"clothes",layer:"cloth",n:"Galaxy dress",e:"🌌",rar:"Super rare",svg:`<rect x="20" y="130" width="160" height="90" fill="#2a1a6e"/><g fill="#fff"><circle cx="50" cy="160" r="2"/><circle cx="90" cy="150" r="3"/><circle cx="130" cy="170" r="2"/><circle cx="70" cy="190" r="2"/><circle cx="150" cy="150" r="2"/><circle cx="110" cy="195" r="3"/></g><text x="100" y="178" text-anchor="middle" font-size="18">🪐</text><path d="M20 130h160" stroke="#1d2340" stroke-width="4"/>`},
+ {id:"r_robot",cat:"clothes",layer:"cloth",n:"Robot armour",e:"🤖",rar:"Rare",svg:`<rect x="20" y="128" width="160" height="90" fill="#9aa6b8"/><rect x="76" y="140" width="48" height="28" rx="4" fill="#2fd6a0" stroke="#1d2340" stroke-width="3"/><path d="M20 128h160" stroke="#1d2340" stroke-width="4"/><g fill="#ff3d3d"><circle cx="88" cy="154" r="3"/><circle cx="100" cy="154" r="3"/><circle cx="112" cy="154" r="3"/></g>`},
+ {id:"r_crystal",cat:"clothes",layer:"back",n:"Crystal wings",e:"🦋",rar:"Super rare",svg:`<g fill="#bff6ff" fill-opacity=".85" stroke="#6ec8ff" stroke-width="4"><path d="M42 100Q-20 20 6 126Q20 160 54 132z"/><path d="M158 100Q220 20 194 126Q180 160 146 132z"/></g>`},
+ {id:"r_rainbowcape",cat:"clothes",layer:"back",n:"Rainbow cape",e:"🌈",rar:"Rare",svg:`<path d="M52 85 12 195h176L148 85z" fill="url(#rb)" ${K}/>`},
+ {id:"r_goldshoes",cat:"shoes",n:"Golden shoes",e:"✨",rar:"Rare",svg:`<g ${K}><ellipse cx="72" cy="186" rx="22" ry="11" fill="#ffd700"/><ellipse cx="128" cy="186" rx="22" ry="11" fill="#ffd700"/></g><g font-size="11"><text x="52" y="180">✨</text><text x="138" y="180">✨</text></g>`},
+ {id:"r_iceskates",cat:"shoes",n:"Ice skates",e:"⛸️",rar:"Rare",svg:`<g ${K}><rect x="52" y="170" width="40" height="18" rx="7" fill="#fff"/><rect x="108" y="170" width="40" height="18" rx="7" fill="#fff"/></g><path d="M50 196h44M106 196h44" stroke="#9aa6b8" stroke-width="4"/>`},
+ {id:"r_diamondspecs",cat:"glasses",n:"Diamond glasses",e:"💎",rar:"Super rare",svg:`<g fill="#bff6ff" fill-opacity=".6" stroke="#6ec8ff" stroke-width="4"><path d="M70 74l14 12-14 16-14-16z"/><path d="M100 54l14 12-14 16-14-16z"/><path d="M130 74l14 12-14 16-14-16z"/></g>`},
+ {id:"r_dragon",cat:"toy",n:"Baby dragon",e:"🐉",rar:"Super rare",svg:`<text x="176" y="180" text-anchor="middle" font-size="40">🐉</text>`},
+ {id:"r_phoenix",cat:"toy",n:"Phoenix friend",e:"🔥",rar:"Rare",svg:`<text x="176" y="110" text-anchor="middle" font-size="36">🐦‍🔥</text>`},
+ {id:"r_starwand",cat:"jewel",n:"Star necklace",e:"🌠",rar:"Rare",svg:`<path d="M58 132q42 30 84 0" fill="none" stroke="#e9f6ff" stroke-width="3"/><text x="100" y="166" text-anchor="middle" font-size="24">🌠</text>`}];
+const BOXES=[{id:"small",n:"Small box",e:"🎁",p:50,rare:.15},{id:"big",n:"Big box",e:"🎀",p:150,rare:.45},{id:"mega",n:"MEGA box",e:"💝",p:400,rare:1}];
+const ROOMS=[
+ {id:"bedroom",wall:"repeating-linear-gradient(90deg,#e3d6ff 0 26px,#d6c4ff 26px 52px)",floor:"repeating-linear-gradient(90deg,#c99a6b 0 40px,#b8875a 40px 42px)",sbg:"linear-gradient(#efe6ff,#d8c8ff)",boost:"energy",n:"Bedroom",e:"🛏️",p:100,bg:"#e9e1ff",f:[["bed","Comfy bed","🛏️",40],["teddies","Teddy pile","🧸",20],["mirror","Magic mirror","🪞",30],["lamp","Night light","🌙",25]]},
+ {id:"kitchen",wall:"repeating-linear-gradient(0deg,#fff3d1 0 24px,#ffe7a8 24px 26px),repeating-linear-gradient(90deg,transparent 0 24px,#ffe7a8 24px 26px)",floor:"repeating-conic-gradient(#fff 0 25%,#ff9a9a 0 50%) 0 0/40px 40px",sbg:"linear-gradient(#fff6e0,#ffe0b0)",boost:"food",n:"Kitchen",e:"🍳",p:120,bg:"#fff1d6",f:[["cooker","Space cooker","🍳",40],["cakes","Cake stand","🧁",25],["fruit","Fruit bowl","🍉",15],["fridge","Space fridge","🧊",50]]},
+ {id:"playroom",wall:"radial-gradient(circle at 20px 20px,#ffffff88 6px,transparent 7px) 0 0/40px 40px,#c4ecff",floor:"linear-gradient(#ffd34d,#ffc21a)",sbg:"linear-gradient(#e6f8ff,#c4ecff)",boost:"fun",n:"Playroom",e:"🧸",p:150,bg:"#d9f5ff",f:[["console","Game console","🎮",60],["puzzle","Puzzles","🧩",20],["toybox","Toy box","🪀",30],["easel","Art easel","🎨",35]]},
+ {id:"garden",wall:"linear-gradient(#a8e0ff,#e0f6ff)",floor:"linear-gradient(#8fdc78,#6cc957)",sbg:"linear-gradient(#e6f8ff 40%,#b8ec9c 40%)",boost:"fun",n:"Garden",e:"🌻",p:150,bg:"#e1fbd9",f:[["flowers","Sunflowers","🌻",20],["tree","Big tree","🌳",40],["swing","Swing","🎠",50],["fountain","Mini fountain","⛲",60]]},
+ {id:"pool",wall:"linear-gradient(#a8e0ff,#e0f6ff)",floor:"repeating-linear-gradient(170deg,#4ab8ff 0 18px,#6cc8ff 18px 36px)",sbg:"linear-gradient(#e6f8ff 45%,#7fd0ff 45%)",boost:"clean",n:"Swimming pool",e:"🏊",p:250,bg:"#cdeeff",f:[["float","Pool float","🛟",20],["lounger","Sun lounger","🏖️",30],["dolphin","Dolphin toy","🐬",40],["slide","Water slide","🛝",80]]},
+ {id:"disco",wall:"linear-gradient(#2a1a6e,#5a2aa8)",floor:"repeating-conic-gradient(#ff7fc8 0 25%,#6ec8ff 0 50%) 0 0/50px 50px",sbg:"linear-gradient(#ffd6f3,#d6c6ff,#c6f0ff)",boost:"fun",n:"Disco room",e:"🪩",p:300,bg:"#2a1a6e",dark:1,f:[["ball","Disco ball","🪩",60],["mic","Karaoke","🎤",50],["speakers","Speakers","🔊",40],["floor","Dance floor","🌈",80]]}];
+const VEHICLES=[{id:"scooter",n:"Scooter",e:"🛴",p:80},{id:"bike",n:"Bike",e:"🚲",p:100},{id:"car",n:"Space car",e:"🚗",p:300},{id:"ufo",n:"UFO",e:"🛸",p:600},{id:"goldrocket",n:"Golden spaceship",e:"🚀",p:1000}];
+const TROPHIES=[{id:"throne",n:"Diamond throne",e:"💎",p:500},{id:"fountain",n:"Rainbow fountain",e:"⛲",p:700},{id:"statue",n:"Golden statue",e:"🏆",p:800},{id:"castle",n:"Royal castle",e:"🏰",p:1000},{id:"planet",n:"Your own planet",e:"🪐",p:2000}];
+const TRIPS=[{id:"fair",at:"the space fair",n:"Space fair",e:"🎡",p:40,sc:"🎡🎠🍭🎪",fx:{fun:40,food:10}},{id:"cinema",at:"the cinema",n:"Cinema",e:"🍿",p:30,sc:"🎬🍿🥤🎞️",fx:{fun:35,energy:10}},{id:"beach",at:"the beach",n:"Beach day",e:"🏖️",p:50,sc:"🏖️🌊🐚🍦",fx:{fun:40,clean:-10,food:15}},{id:"park",at:"the theme park",n:"Theme park",e:"🎢",p:80,sc:"🎢🎡🎠🍿",fx:{fun:50,energy:-10}},{id:"zoo",at:"the space zoo",n:"Space zoo",e:"🦒",p:60,sc:"🦒🐘🦁🐧",fx:{fun:40}},{id:"spa",at:"the spa",n:"Spa day",e:"🛁",p:45,sc:"🧖🛁🌸🫧",fx:{clean:100,energy:30,fun:15}}];
+find=(cat,id)=>(SHOP[cat]&&SHOP[cat].items.find(i=>i.id===id))||ALLOWN.find(i=>i.cat===cat&&i.id===id)||RARE.find(i=>i.cat===cat&&i.id===id);
+function exInit(){st.house=st.house||{};st.vehicles=st.vehicles||[];st.trophies=st.trophies||[];st.rare=st.rare||[];st.piggy=st.piggy||{bal:0,t:Date.now()}}
+exInit();
+function piggyTick(){const p=st.piggy,now=Date.now();if(p.bal>0){p.bal*=Math.pow(1.02,(now-p.t)/3600000)}p.t=now}
+let xtab="house";
+const XTABS=[["house","🏠 House"],["boxes","🎁 Mystery boxes"],["vehicles","🚀 Vehicles"],["trophies","💎 Super rich"],["trips","🎡 Days out"],["piggy","🏦 Piggy bank"]];
+function drawExtras(){
+  piggyTick();
+  $("xcoins").textContent=`🪙 The family has ${st.coins} coins`;
+  $("xtabs").innerHTML=XTABS.map(([k,l])=>`<button data-x="${k}" class="${k===xtab?"sel":""}">${l}</button>`).join("");
+  let h="";
+  if(xtab==="house"){
+    h+=`<p class="xhint">Build rooms, fill them with furniture, then tap <b>🚪 Go in</b> to move the family inside! More furniture = bigger bonus ✨<br>🛏️ energy · 🍳 food · 🧸🌻🪩 fun · 🏊 clean</p><div class="rooms">`+ROOMS.map(r=>{
+      const fur=st.house[r.id];
+      if(!fur)return `<div class="room locked"><div class="rbig">${r.e}</div><b>${r.n}</b><button data-room="${r.id}" class="${st.coins<r.p?"poor":""}">🔨 Build · 🪙${r.p}</button></div>`;
+      return `<div class="room" style="background:${r.bg};${r.dark?"color:#fff":""}"><b>${r.e} ${r.n}</b><div>${st.room===r.id?'<button data-leave="1" style="font-size:13px;min-height:38px;padding:0 10px;margin-top:6px;background:#c9f5c0">✓ You\'re here · 🚪 Leave</button>':`<button data-goin="${r.id}" style="font-size:13px;min-height:38px;padding:0 10px;margin-top:6px;background:#fff">🚪 Go in</button>`}</div><div class="inroom">${fur.length?fur.map(f=>r.f.find(x=>x[0]===f)[2]).join(" "):"<span style='font-size:14px;opacity:.7'>Empty! Add furniture 👇</span>"}</div>`+
+        `<div class="furn">${r.f.filter(x=>!fur.includes(x[0])).map(x=>`<button data-fur="${r.id}:${x[0]}" class="${st.coins<x[3]?"poor":""}">${x[2]} ${x[1]} · 🪙${x[3]}</button>`).join("")||"<span style='font-size:14px'>Room complete! ⭐</span>"}</div></div>`;
+    }).join("")+`</div>`;
+    if(st.trophies.length)h+=`<p class="xhint" style="margin-top:12px"><b>🏆 Trophy shelf:</b> <span style="font-size:30px">${st.trophies.map(t=>TROPHIES.find(x=>x.id===t).e).join(" ")}</span></p>`;
+  }
+  if(xtab==="boxes"){
+    h+=`<p class="xhint">Open a box to win a <b>rare item</b>! Rare things can be worn by anyone in the family. Find them in the 🏡 Family shop under <b>✨ Rare</b>. Collected: <b>${st.rare.length}/${RARE.length}</b></p>`;
+    h+=`<div class="xgrid">`+BOXES.map(b=>`<button class="xitem ${st.coins<b.p?"poor":""}" data-box="${b.id}"><span class="em">${b.e}</span>${b.n}<span class="pr">🪙 ${b.p}</span><small>${b.rare>=1?"Always a rare item!":Math.round(b.rare*100)+"% rare chance"}</small></button>`).join("")+`</div>`;
+    h+=`<div id="boxOpen"></div><p class="xhint"><b>Your collection:</b> ${RARE.map(r=>st.rare.includes(r.id)?r.e:"❓").join(" ")}</p>`;
+  }
+  if(xtab==="vehicles"){
+    h+=`<p class="xhint">Buy a ride, park it at home, and tap <b>Ride!</b> to take everyone for a spin 💨</p><div class="xgrid">`+VEHICLES.map(v=>{const own=st.vehicles.includes(v.id),here=st.vehicle===v.id;
+      return `<div class="xitem ${here?"wear":""}"><span class="em">${v.e}</span>${v.n}${own?`<button data-park="${v.id}">${here?"🅿️ Parked ✓":"🅿️ Park it"}</button><button data-ride="${v.id}">💨 Ride!</button>`:`<button data-veh="${v.id}" class="${st.coins<v.p?"poor":""}">🪙 ${v.p}</button>`}</div>`}).join("")+`</div>`;
+  }
+  if(xtab==="trophies"){
+    h+=`<p class="xhint">Super expensive things for super rich aliens! They go on your 🏆 Trophy shelf in the house.</p><div class="xgrid">`+TROPHIES.map(t=>{const own=st.trophies.includes(t.id);return `<button class="xitem ${own?"wear":""} ${!own&&st.coins<t.p?"poor":""}" data-tro="${t.id}"><span class="em">${t.e}</span>${t.n}<span class="pr">${own?"Owned ✓":"🪙 "+t.p}</span></button>`}).join("")+`</div>`;
+  }
+  if(xtab==="trips"){
+    h+=`<p class="xhint">Take the whole family on a day out! Everyone gets super happy 🥳</p><div class="xgrid">`+TRIPS.map(t=>`<button class="xitem ${st.coins<t.p?"poor":""}" data-trip="${t.id}"><span class="em">${t.e}</span>${t.n}<span class="pr">🪙 ${t.p}</span></button>`).join("")+`</div>`;
+  }
+  if(xtab==="piggy"){
+    const b=Math.floor(st.piggy.bal);
+    h+=`<div style="text-align:center"><div style="font-size:70px;line-height:1">🐷</div><p style="font-size:26px;margin:6px 0"><b>${b}</b> coins saved</p><p class="xhint">Coins in the piggy bank grow by <b>2% every hour</b>, even when the game is closed! 📈</p>
+    <div class="furn" style="justify-content:center"><button data-pig="10">Save 10</button><button data-pig="50">Save 50</button><button data-pig="all">Save all</button><button data-pig="out" style="background:#c9f5c0">Take out ${b}</button></div></div>`;
+  }
+  $("xbody").innerHTML=h;
+}
+$("xtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){xtab=b.dataset.x;drawExtras()}});
+const pay=p=>{if(st.coins<p){say(`You need ${p-st.coins} more coins! 🪙`);return false}st.coins-=p;return true};
+$("xbody").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.room){const r=ROOMS.find(x=>x.id===d.room);if(!pay(r.p))return;st.house[r.id]=[];say(`🔨 You built the ${r.n.toLowerCase()}! ${r.e}`)}
+  if(d.fur){const[rid,fid]=d.fur.split(":"),r=ROOMS.find(x=>x.id===rid),f=r.f.find(x=>x[0]===fid);if(!pay(f[3]))return;st.house[rid].push(fid);say(`${f[2]} The ${f[1].toLowerCase()} looks great in the ${r.n.toLowerCase()}!`)}
+  if(d.box){const bx=BOXES.find(x=>x.id===d.box);if(!pay(bx.p))return;
+    const left=RARE.filter(r=>!st.rare.includes(r.id));let msg;
+    if(Math.random()<bx.rare&&left.length){const r=pick(left);st.rare.push(r.id);msg=`<div class="won"><div style="font-size:64px">${r.e}</div><b>${r.rar.toUpperCase()}!</b><br>You won: ${r.n}! 🎉</div>`;say(`🎁 WOW! You won the ${r.n}! ${r.e}`)}
+    else if(Math.random()<bx.rare&&!left.length){st.coins+=bx.p;msg=`<div class="won">You've collected everything! 🏆 Here are your ${bx.p} coins back.</div>`}
+    else{const c=Math.round(bx.p*(.3+Math.random()*.6));st.coins+=c;msg=`<div class="won"><div style="font-size:50px">🪙</div>${c} coins inside! Try again for a rare item ✨</div>`;say(`🎁 The box had ${c} coins inside!`)}
+    drawExtras();$("boxOpen").innerHTML=msg;draw();return}
+  if(d.veh){const v=VEHICLES.find(x=>x.id===d.veh);if(!pay(v.p))return;st.vehicles.push(v.id);st.vehicle=v.id;say(`${v.e} You bought a ${v.n.toLowerCase()}! It's parked at home.`)}
+  if(d.park){st.vehicle=st.vehicle===d.park?null:d.park}
+  if(d.goin){const r=ROOMS.find(x=>x.id===d.goin);st.room=r.id;say(`🏠 The family went into the ${r.n.toLowerCase()}! ${r.e}`);draw();drawExtras();$("stage").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(d.leave){st.room=null;say("🚪 The family went back outside! 🌌")}
+  if(d.ride){const v=VEHICLES.find(x=>x.id===d.ride);st.vehicle=v.id;home().forEach(c=>{if(!c.asleep)c.fun=clamp(c.fun+20)});say(`${v.e} Wheee! The family goes for a ride! 💨`);draw();drawExtras();rideAnim(v.e);return}
+  if(d.tro){const t=TROPHIES.find(x=>x.id===d.tro);if(st.trophies.includes(t.id))return;if(!pay(t.p))return;st.trophies.push(t.id);say(`${t.e} WOW! You bought the ${t.n.toLowerCase()}! You're super rich! 🤑`)}
+  if(d.trip){const t=TRIPS.find(x=>x.id===d.trip);if(!pay(t.p))return;home().forEach(c=>{c.asleep=false;Object.entries(t.fx).forEach(([k,v])=>c[k]=k==="clean"&&v===100?100:clamp(c[k]+v))});addXp(4);tripAnim(t);say(`${t.e} The family had an amazing day at ${t.at}! 🥳`)}
+  if(d.pig){const p=st.piggy;piggyTick();
+    if(d.pig==="out"){const n=Math.floor(p.bal);st.coins+=n;p.bal-=n;say(`🐷 You took ${n} coins out of the piggy bank!`)}
+    else{const n=d.pig==="all"?st.coins:Math.min(+d.pig,st.coins);if(!n){say("No coins to save! 🪙");return}st.coins-=n;p.bal+=n;say(`🐷 You saved ${n} coins! They'll grow every hour 📈`)}}
+  draw();drawExtras();
+});
+function rideAnim(e){const sc=$("scene"),v=document.createElement("div");v.className="rider";v.textContent=e;sc.appendChild(v);setTimeout(()=>v.remove(),2600);Object.values(els).forEach(el=>{el.classList.remove("jump");void el.offsetWidth;el.classList.add("jump");setTimeout(()=>el.classList.remove("jump"),1600)});$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
+function tripAnim(t){const o=$("trip");o.innerHTML=`<div style="font-size:64px;letter-spacing:6px">${t.sc}</div><h2>Day out at ${t.at}!</h2><div style="font-size:40px">🥳🎉</div>`;o.classList.add("on");$("stage").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>o.classList.remove("on"),2800)}
+$("xBtn").addEventListener("click",()=>{const x=$("extras");x.classList.toggle("on");if(x.classList.contains("on")){drawExtras();x.scrollIntoView({behavior:"smooth",block:"start"})}});
+$("xClose").addEventListener("click",()=>$("extras").classList.remove("on"));
+
+/* ---------- move family between copies ---------- */
+const enc=o=>"ZFAM1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=t=>{t=String(t||"");const i=t.toUpperCase().indexOf("ZFAM1");if(i<0)throw "nocode";let b=t.slice(i+5).replace(/^[:：\s]*/,"").replace(/[^A-Za-z0-9+/=_-]/g,"").replace(/-/g,"+").replace(/_/g,"/");
+  const eq=b.indexOf("=");if(eq>=0)b=b.slice(0,eq).replace(/=/g,"")+b.slice(eq).match(/^=*/)[0];
+  while(b.length%4)b+="=";return JSON.parse(decodeURIComponent(escape(atob(b))))};
+$("exp").addEventListener("click",async()=>{const code=enc(st);
+  $("moveBox").innerHTML=`<p><b>Step 1 done!</b> Your family code is below. ${"<span id='cpy'></span>"}</p><textarea readonly id="codeOut"></textarea><p>Now open the other copy of the game, tap <b>📥 Load a family</b> and paste this code in.</p><div class="row"><button id="cpyBtn">📋 Copy code again</button></div>`;
+  $("codeOut").value=code;$("codeOut").select();
+  const cp=async()=>{try{await navigator.clipboard.writeText(code);$("cpy").textContent="✅ Copied!"}catch(e){$("cpy").textContent="Press and hold the code to copy it."}};
+  await cp();$("cpyBtn").onclick=cp;});
+$("imp").addEventListener("click",()=>{
+  $("moveBox").innerHTML=`<p>Paste your family code here 👇 (press and hold, then Paste)</p><textarea id="codeIn" placeholder="ZFAM1:..."></textarea><div class="row"><button id="doImp" style="background:#ffcf3d">✅ Load my family</button></div><p id="impMsg"></p>`;
+  $("doImp").onclick=()=>{let o;const raw=$("codeIn").value;
+    if(!raw.trim()){$("impMsg").textContent="❌ The box is empty! Press and hold in the box, then tap Paste.";return}
+    try{o=dec(raw)}catch(e){$("impMsg").innerHTML=e==="nocode"?"❌ That isn't the family code. Go back to your other Zenaya game, tap <b>📤 Copy my family</b> again, then come back and paste.":"❌ Part of the code is missing. Go back, tap <b>📤 Copy my family</b> again, and paste the whole code.";return}
+    if(!o||!o.born){$("impMsg").textContent="❌ That code doesn't look right.";return}
+    if(!$("doImp").dataset.sure){$("doImp").dataset.sure=1;$("doImp").textContent="⚠️ Tap again: this replaces the family here";return}
+    try{localStorage.setItem("vpet",JSON.stringify(o))}catch(e){}
+    st=migrate(o);exInit();if(st.all===undefined)st.all=true;Object.values(els).forEach(e=>e.remove());Object.keys(els).forEach(k=>delete els[k]);
+    $("moveBox").innerHTML="<p>🎉 Your family is here! Welcome back!</p>";say(`🎉 Welcome back, ${me().name}!`);draw();$("stage").scrollIntoView({behavior:"smooth"})};
+});
+
+/* ---------- reset + clock ---------- */
+let armed=false;
+$("reset").addEventListener("click",()=>{
+  if(!armed){armed=true;$("reset").textContent="Tap again to really start over (you lose everything!)";setTimeout(()=>{armed=false;$("reset").textContent="Start again with a new alien"},3000);return}
+  armed=false;$("reset").textContent="Start again with a new alien";Object.values(els).forEach(e=>e.remove());Object.keys(els).forEach(k=>delete els[k]);st=fresh();exInit();say("Greetings, Earthling! 👋");draw();
+});
+setInterval(()=>{
+  const slow=home().length>=3?.6:1;
+  home().forEach(c=>{
+    if(c.asleep){c.energy=clamp(c.energy+4);c.food=clamp(c.food-.5);if(c.energy>=100){c.asleep=false;if(c.id===st.sel)say(`${c.name} had a great sleep! ☀️`)}}
+    else{c.food=clamp(c.food-1*slow);c.fun=clamp(c.fun-(partner()?.8:1.2)*slow);c.energy=clamp(c.energy-.7*slow);c.clean=clamp(c.clean-.6*slow)}
+  });
+  if(st.room&&typeof ROOMS!=="undefined"){const rr=ROOMS.find(x=>x.id===st.room),bonus=1+(st.house[rr.id]||[]).length*.5;home().forEach(c=>{if(rr.boost==="energy"||!c.asleep)c[rr.boost]=clamp(c[rr.boost]+bonus)});
+    if(rr.id==="disco"&&Math.random()<.4){const awake=home().filter(c=>!c.asleep);if(awake.length){const c=pick(awake),el=els[c.id];if(el){el.classList.remove("jump");void el.offsetWidth;el.classList.add("jump");setTimeout(()=>el.classList.remove("jump"),1600);floatAt(c,pick(["🎵","🎶","💃","🕺"]))}}}}
+  const z=me();if(!z.asleep&&avgOf(z)>60)addXp(.5);
+  hatch();msgT--;draw();
+},3000);
+new ResizeObserver(()=>{Object.values(els).forEach(e=>e.dataset.key="");drawScene()}).observe($("scene"));
+draw();
+}
+</script>
+</body>
+</html>
