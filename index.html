@@ -43,6 +43,8 @@ a.gcard{color:var(--dark);text-decoration:none;font-weight:700;border:3px solid 
 #score{font-weight:700;background:var(--acc);border:3px solid var(--dark);border-radius:99px;padding:0 10px;white-space:nowrap}
 #stage{flex:1;position:relative;overflow:auto;background:#e9f6ff}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#score:empty{display:none}
+@media (max-width:480px){#bar h2{font-size:16px;line-height:1.1;white-space:normal}#score{font-size:13px;padding:0 8px}#bar button{padding:0 9px;font-size:14px}}
 .ov{position:absolute;inset:0;background:#1d2340bb;display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
 .ovc{background:#fff;border:4px solid var(--dark);border-radius:22px;padding:18px;text-align:center;max-width:340px;display:flex;flex-direction:column;gap:10px}
 .ovc h3{margin:0;font-size:28px}
@@ -240,7 +242,7 @@ function castle(){
     if(!hitAny)zaps.push({x,y,l:.15,miss:1})});
   loop(dt=>{const {cx,W,H}=C;
     if(on){t+=dt;wave=1+Math.floor(t/20);if(Math.random()<dt*(.8+wave*.25)){const big=Math.random()<.2;mons.push({x:W+30,y:rnd(H*.25,H-40),sp:rnd(35,60)+wave*6,e:big?"🐲":pick(["👾","🐙","👻","🦇","🐸"]),hp:big?4:1,big,s:big?64:44,fl:0})}
-      mons.forEach(m=>{m.x-=m.sp*dt;m.fl=Math.max(0,m.fl-dt);if(m.x<W*.16){m.hp=0;hp--;toast("💥 The castle got hit!");if(hp<=0){on=false;over("🏰 Oh no!",`The monsters got in! You zapped ${score}.`,"castle",score)}}});
+      mons.forEach(m=>{m.x-=m.sp*dt;m.fl=Math.max(0,m.fl-dt);if(on&&m.x<W*.16){m.hp=0;hp--;toast("💥 The castle got hit!");if(hp<=0){on=false;over("🏰 Oh no!",`The monsters got in! You zapped ${score}.`,"castle",score)}}});
       mons=mons.filter(m=>m.hp>0);zaps.forEach(z=>z.l-=dt);zaps=zaps.filter(z=>z.l>0);setScore(`👾 ${score} · 🏰 ${hp} · Wave ${wave}`)}
     cx.fillStyle="#bfe8ff";cx.fillRect(0,0,W,H);cx.fillStyle="#7be07b";cx.fillRect(0,H*.2,W,H);
     emo(cx,"🏰",W*.08,H*.55,Math.min(110,W*.22));
@@ -397,7 +399,7 @@ function hero(){
       // power-ups
       pows=pows.filter(p=>{p.l-=dt;if(d2(p.x,p.y,x,y)<38){pw[p.k]=8;toast({spd:"⚡ SUPER SPEED!",str:"💪 SUPER STRENGTH! Beat the villains!",sh:"🛡️ SHIELD ON!"}[p.k]);burst(p.x,p.y,"#7be0ff");return false}return p.l>0});
       parts=parts.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;return p.l>0});
-      if(done.r>=goal.r&&done.f>=goal.f&&done.v>=goal.v){const bonus=20*wave;score+=bonus;if(lives<MAXL)lives++;toast(`⭐ Wave ${wave} done! +${bonus}${lives<=MAXL?" +1 💚":""}`);burst(W/2,H/2,"#7be07b",40);newWave()}
+      if(done.r>=goal.r&&done.f>=goal.f&&done.v>=goal.v){const bonus=20*wave;score+=bonus;const up=lives<MAXL;if(up)lives++;toast(`⭐ Wave ${wave} done! +${bonus}${up?" +1 💚":""}`);burst(W/2,H/2,"#7be07b",40);newWave()}
       setScore(`⭐ ${score} · 🌊 ${wave} · ${"💚".repeat(Math.max(0,lives))}`)}
     // ---- draw ----
     const ph=((wave-1)%3+3)%3,sky=[["#7cc8ff","#cdeeff"],["#ff9a6b","#ffd7a8"],["#16194a","#3c3f8f"]][ph];
@@ -559,7 +561,7 @@ function farm(){
   S.onclick=e=>{const b=e.target.closest("button");if(!b||T.id!=="farm")return;
     if(b.dataset.s)F.seed=+b.dataset.s;
     if(b.dataset.p){const i=+b.dataset.p,p=F.plots[i];
-      if(!p){const s=SEEDS[F.seed];if(F.coins<s[2]){toast("Not enough coins! 🪙");return}F.coins-=s[2];F.plots[i]={s:F.seed,t:Date.now()};toast(`Planted ${s[0]}!`)}
+      if(!p){const s=SEEDS[F.seed];if(F.coins<SEEDS[0][2]&&F.plots.every(q=>!q)){F.seed=0;F.plots[i]={s:0,t:Date.now()};toast("Here is a free carrot seed! 🥕");save();draw();return}if(F.coins<s[2]){toast("Not enough coins! 🪙");return}F.coins-=s[2];F.plots[i]={s:F.seed,t:Date.now()};toast(`Planted ${s[0]}!`)}
       else{const s=SEEDS[p.s];if(Date.now()-p.t>=s[3]*1000){F.coins+=s[4];F.plots[i]=null;toast(`Sold ${s[0]} for ${s[4]} 🪙!`)}else toast(`${s[0]} isn't ready yet ⏳`)}}
     if(b.id==="buyplot"){const c=F.plots.length*20;if(F.plots.length>=60){toast("Your farm is full! 60 plots 🌾")}else if(F.coins>=c){F.coins-=c;F.plots.push(null);toast("New plot! 🟫 Scroll down to see it 👇");save();draw();const sc=S.scrollHeight;S.scrollTo({top:sc,behavior:"smooth"});scrollTo({top:document.body.scrollHeight,behavior:"smooth"});return}else toast(`You need ${c-F.coins} more coins 🪙`)}
     save();draw()};
