@@ -59,8 +59,14 @@ a.gcard{color:var(--dark);text-decoration:none;font-weight:700;border:3px solid 
 <div id="menu">
   <h1>🕹️ Mini game arcade</h1>
   <p>17 games in one place! Tap one to play! 🎮</p>
+  <button id="sleepBtn" class="big" style="display:block;margin:0 auto 12px;background:#2b2f6b;color:#fff">😴 Sleep: freeze all my games</button>
   <div id="grid"></div>
 </div>
+<div id="sleepOv" style="display:none;position:fixed;inset:0;z-index:1000;background:linear-gradient(#0b1030,#2b2f6b);color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px">
+  <div style="font-size:80px">😴🌙</div><h2 style="margin:6px 0">Your games are sleeping</h2>
+  <p style="max-width:340px;font-size:17px">Everything is frozen ❄️ No coins, no hungry fish, no growing plants and no egg timers until you wake them up.</p>
+  <p id="sleepFor" style="opacity:.8"></p>
+  <button id="wakeBtn" class="big" style="background:#ffcf3d;color:#1d2340">☀️ Wake up!</button></div>
 <div id="play"><div id="bar"><button id="back">⬅ Menu</button><h2 id="title"></h2><span id="score"></span></div><div id="stage"></div></div>
 <script>
 {
@@ -87,17 +93,17 @@ const saveK=(k,v)=>{try{localStorage.setItem("arc_"+k,JSON.stringify(v))}catch(e
 function over(title,line,id,score,again){
   const b=best(id),rec=score>b;best(id,score);
   const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="ovc"><h3>${title}</h3><p style="margin:0;font-size:20px">${line}</p><p style="margin:0">${rec?"🎉 NEW RECORD! 🏆":"🏆 Best: "+Math.max(b,score)}</p><div class="row"><button class="big" data-a>🔄 Again</button><button data-m>⬅ Menu</button></div></div>`;
-  S.appendChild(o);o.querySelector("[data-a]").onclick=()=>open(T.id);o.querySelector("[data-m]").onclick=menu;
+  S.appendChild(o);o.querySelector("[data-a]").onclick=()=>open(T.id);{const m=o.querySelector("[data-m]");if(m)m.onclick=menu}
 }
 function intro(title,text,startFn){const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="ovc"><h3>${title}</h3><p style="margin:0;text-align:left">${text}</p><button class="big">▶ Play</button></div>`;S.appendChild(o);o.querySelector("button").onclick=()=>{o.remove();startFn()}}
 
 /* ======================= 1 DRAGON RACING ======================= */
 function dragon(){
   const C=canvas();let y,vy,rings,storms,score,lives,inv,t,started=false,spd;
-  const reset=()=>{y=C.H/2;vy=0;rings=[];storms=[];score=0;lives=3;inv=0;t=0;spd=170};reset();
+  const reset=()=>{y=C.H/2;vy=0;rings=[];storms=[];score=0;lives=5;inv=0;t=0;spd=170};reset();
   const flap=()=>{if(started)vy=-330};
   C.cv.addEventListener("pointerdown",e=>{e.preventDefault();flap()});T.key=(e,d)=>{if(d&&(e.code==="Space"||e.key==="ArrowUp")){e.preventDefault();flap()}};
-  intro("🐉 Dragon racing","Tap (or press Space) to flap your wings!<br>💍 Fly through the golden rings for points<br>⛈️ Dodge the storm clouds<br>You have 3 lives 💚",()=>{started=true});
+  intro("🐉 Dragon racing","Tap (or press Space) to flap your wings!<br>💍 Fly through the golden rings for points<br>⛈️ Dodge the storm clouds<br>You have 5 lives 💚",()=>{started=true});
   loop(dt=>{
     const {cx,W,H}=C;
     if(started){t+=dt;spd=170+t*3;vy+=650*dt;y+=vy*dt;if(y<20){y=20;vy=0}if(y>H-20){y=H-20;vy=-200;hit()}
@@ -120,7 +126,7 @@ function maker(){
   const O={col:["#7be07b","#6ec8ff","#b98cff","#ff9ad5","#ffd34d","#ff9a3d","#ff5a5a","#9aa6b8"],eyes:[1,2,3,4,5],mouth:["smile","open","tongue","teeth","o"],ant:[0,2,4],hat:["","🎩","👑","🎀","🧢","🦄","🌸","🎉"],extra:["","🕶️","🥸","😷","⭐"],body:["round","tall","wide","blob"]};
   const N1=["Zib","Glo","Bli","Zor","Pli","Kro","Wub","Fiz","Mo","Qua"],N2=["bly","rp","nk","zzy","oo","ble","ster","ka","ix","tron"];
   let A={col:"#7be07b",eyes:3,mouth:"smile",ant:2,hat:"",extra:"",body:"round",name:"Zibbly"};
-  const gal=()=>load("gallery",[]);
+  const gal=()=>load("gallery",[]);let galArm=0;
   function svg(a,sz){const B={round:[50,58,36,38],tall:[50,56,28,42],wide:[50,62,44,32],blob:[50,60,40,36]}[a.body];
     const ey=a.eyes,xs=Array.from({length:ey},(_,i)=>ey===1?50:30+i*40/(ey-1)),eyy=B[1]-B[3]*.3;
     const m={smile:`<path d="M38 ${B[1]+12}q12 12 24 0" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/>`,open:`<ellipse cx="50" cy="${B[1]+16}" rx="9" ry="7" fill="#8a1a3a" stroke="#1d2340" stroke-width="3"/>`,tongue:`<path d="M38 ${B[1]+12}q12 12 24 0" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/><ellipse cx="54" cy="${B[1]+20}" rx="5" ry="6" fill="#ff7fb0"/>`,teeth:`<rect x="38" y="${B[1]+10}" width="24" height="10" rx="3" fill="#fff" stroke="#1d2340" stroke-width="3"/><path d="M44 ${B[1]+10}v10M50 ${B[1]+10}v10M56 ${B[1]+10}v10" stroke="#1d2340" stroke-width="2"/>`,o:`<circle cx="50" cy="${B[1]+16}" r="5" fill="#1d2340"/>`}[a.mouth];
@@ -136,9 +142,18 @@ function maker(){
     S.innerHTML=`<div class="pad"><div style="text-align:center;background:#fff;border:3px solid #1d2340;border-radius:20px;padding:8px">${svg(A,170)}<div style="font-size:22px;font-weight:700">${esc(A.name)}</div></div>
     <div class="btnrow" style="justify-content:center"><button id="rand">🎲 Surprise me!</button><button id="nm">✏️ New name</button><button id="sv" style="background:#c9f5c0">💾 Save</button></div>
     ${row("col","🎨 Colour",()=>"")}${row("body","🫧 Body shape",v=>v)}${row("eyes","👀 Eyes",v=>v)}${row("mouth","👄 Mouth",v=>({smile:"😊",open:"😮",tongue:"😛",teeth:"😬",o:"😯"}[v]))}${row("ant","📡 Antennae",v=>v)}${row("hat","🎩 Hat",v=>v||"none")}${row("extra","✨ Face extra",v=>v||"none")}
-    ${gal().length?`<div class="lbl">🖼️ Your alien gallery</div><div style="display:flex;flex-wrap:wrap;gap:6px">${gal().map(g=>`<div style="background:#fff;border:2px solid #1d2340;border-radius:12px;padding:4px;text-align:center;font-size:12px;font-weight:700">${svg(g,70)}<br>${esc(g.name)}</div>`).join("")}</div>`:""}</div>`;
+    ${gal().length?`<div class="lbl">🖼️ Your alien gallery</div><div style="display:flex;flex-wrap:wrap;gap:6px">${gal().map((g,i)=>`<div data-gal="${i}" style="cursor:pointer;background:#fff;border:2px solid #1d2340;border-radius:12px;padding:4px;text-align:center;font-size:12px;font-weight:700">${svg(g,70)}<br>${esc(g.name)}</div>`).join("")}</div><button id="galreset" style="width:100%;margin-top:8px">🔄 Clear my album</button>`:""}</div>`;
   }
-  S.onclick=e=>{const b=e.target.closest("button");if(!b||T.id!=="maker")return;
+  function pop(g){const o=document.createElement("div");o.id="mkpop";o.style.cssText="position:fixed;inset:0;z-index:999;background:rgba(20,24,50,.75);display:flex;align-items:center;justify-content:center;padding:16px";
+    o.innerHTML=`<div style="background:#fff;border:4px solid #1d2340;border-radius:24px;padding:16px;text-align:center;max-width:94vw;animation:mkpop .25s ease-out">${svg(g,Math.min(300,innerWidth*.7))}<div style="font-size:28px;font-weight:700;margin:4px 0 10px">${esc(g.name)}</div>
+    <div class="btnrow" style="justify-content:center"><button id="mkedit">✏️ Change this alien</button><button id="mkclose" style="background:#ffd0e0">✖ Close</button></div></div>`;
+    o.onclick=e=>{if(e.target.id==="mkedit"){A={...g};o.remove();draw();scrollTo({top:0,behavior:"smooth"});return}if(e.target===o||e.target.id==="mkclose")o.remove()};
+    document.body.appendChild(o)}
+  if(!document.getElementById("mkpopcss")){const st=document.createElement("style");st.id="mkpopcss";st.textContent="@keyframes mkpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}";document.head.appendChild(st)}
+  S.onclick=e=>{if(T.id!=="maker")return;const gi=e.target.closest("[data-gal]");if(gi){pop(gal()[+gi.dataset.gal]);return}
+    const b=e.target.closest("button");if(!b)return;
+    if(b.id==="galreset"){if(!galArm){galArm=1;b.textContent="Tap again to clear the album (aliens fly away!)";setTimeout(()=>{galArm=0;const r=S.querySelector("#galreset");if(r)r.textContent="🔄 Clear my album"},3000);return}
+      galArm=0;saveK("gallery",[]);toast("Album cleared! 🖼️");draw();return}
     if(b.dataset.k){const k=b.dataset.k;A[k]=isNaN(+b.dataset.v)||k==="col"?b.dataset.v:+b.dataset.v;if(k==="col")A[k]=b.dataset.v}
     if(b.id==="rand"){Object.keys(O).forEach(k=>A[k]=pick(O[k]));A.name=pick(N1)+pick(N2)}
     if(b.id==="nm")A.name=pick(N1)+pick(N2);
@@ -148,33 +163,73 @@ function maker(){
 }
 /* ======================= 3 CAKE DECORATOR ======================= */
 function cake(){
-  const SP=[["choc","🍫","#7a4a2a"],["straw","🍓","#ff9ad5"],["lemon","🍋","#ffe066"],["vanilla","🍦","#fff3d6"]];
-  const IC=[["white","⚪","#ffffff"],["pink","🩷","#ffc4e1"],["blue","🩵","#bfe8ff"],["choc","🟤","#8a5a3a"]];
-  const TP=[["cherry","🍒"],["berry","🍓"],["star","⭐"],["sprinkles","🎊"],["candy","🍬"]];
-  let me,want,coins=0,left=90,served=0;
-  const newOrder=()=>{want={sp:pick(SP)[0],ic:pick(IC)[0],tp:pick(TP)[0],cn:1+Math.floor(Math.random()*5)};me={sp:null,ic:null,tp:null,cn:0}};
-  function cakeSvg(c,sz){const sp=SP.find(x=>x[0]===c.sp),ic=IC.find(x=>x[0]===c.ic),tp=TP.find(x=>x[0]===c.tp);
-    return `<svg viewBox="0 0 120 110" width="${sz}"><ellipse cx="60" cy="98" rx="52" ry="8" fill="#0002"/><rect x="18" y="52" width="84" height="44" rx="8" fill="${sp?sp[2]:"#eee"}" stroke="#1d2340" stroke-width="3"/>
-    ${ic?`<path d="M16 54q0-10 10-10h68q10 0 10 10v6q-8 8-14 0t-14 0-14 0-14 0-14 0-14 0-8 0z" fill="${ic[2]}" stroke="#1d2340" stroke-width="3"/>`:""}
-    ${Array.from({length:c.cn},(_,i)=>{const x=60+(i-(c.cn-1)/2)*14;return `<rect x="${x-3}" y="26" width="6" height="18" fill="#6ec8ff" stroke="#1d2340" stroke-width="1.5"/><path d="M${x} 16q5 6 0 10q-5-4 0-10z" fill="#ffb03d"/>`}).join("")}
-    ${tp?[30,60,90].map(x=>`<text x="${x}" y="80" font-size="16" text-anchor="middle">${tp[1]}</text>`).join(""):""}</svg>`}
-  function draw(){
-    setScore(`🪙 ${coins} · ⏱ ${Math.ceil(left)}`);
-    const row=(arr,k,lab)=>`<div class="lbl">${lab}</div><div class="btnrow">${arr.map(a=>`<button data-k="${k}" data-v="${a[0]}" class="${me[k]===a[0]?"sel":""}">${a[1]}</button>`).join("")}</div>`;
-    S.innerHTML=`<div class="pad"><div style="display:flex;gap:10px;align-items:center;background:#fff;border:3px solid #1d2340;border-radius:20px;padding:8px"><div style="font-size:50px">👽</div><div><b>Order:</b><br>${cakeSvg(want,110)}</div></div>
-    <div style="text-align:center;margin-top:8px">${cakeSvg(me,200)}</div>
+  const SP=[["choc","🍫","#7a4a2a",1],["straw","🍓","#ff9ad5",1],["lemon","🍋","#ffe066",1],["vanilla","🍦","#fff3d6",2],["mint","🌿","#9be8c4",3],["rainbow","🌈","url(#rb)",4]];
+  const IC=[["white","⚪","#ffffff",1],["pink","🩷","#ffc4e1",1],["blue","🩵","#bfe8ff",1],["choc","🟤","#8a5a3a",2],["purple","💜","#d9b8ff",3],["gold","💛","#ffd34d",4]];
+  const TP=[["cherry","🍒",1],["berry","🍓",1],["star","⭐",1],["candy","🍬",2],["heart","💖",2],["unicorn","🦄",3],["alien","👽",4],["crown","👑",5]];
+  let K=load("cake2",{day:1,coins:0});
+  let cust,sel,me,coins,left,made,perfects,combo,goal;
+  const unl=a=>a.filter(x=>x[x.length-1]<=K.day);
+  function order(vip){const tiers=1+Math.floor(Math.random()*Math.min(3,1+K.day/2));return {tiers:vip?3:tiers,sp:pick(unl(SP))[0],ic:pick(unl(IC))[0],tp:pick(unl(TP))[0],tn:2+Math.floor(Math.random()*(vip?4:3)),cn:Math.floor(Math.random()*6)}}
+  const blank=()=>({tiers:0,sp:null,ic:null,tp:null,tops:[],cn:0});
+  function newCust(){const vip=K.day>=2&&Math.random()<.12,max=(vip?65:90)-Math.min(15,K.day*2);return {id:Math.random(),vip,o:order(vip),pat:max,max,col:pick(["#7be07b","#6ec8ff","#b98cff","#ff9ad5","#ff9a3d"])}}
+  function cakeSvg(c,sz,click){const sp=SP.find(x=>x[0]===c.sp),ic=IC.find(x=>x[0]===c.ic),tp=TP.find(x=>x[0]===c.tp);const T=Math.max(1,c.tiers||1);
+    const tiers=[];for(let t=0;t<T;t++){const w=96-t*22,h=26,x=60-w/2,y=104-(t+1)*h;tiers.push({x,y,w,h})}
+    const top=tiers[tiers.length-1];
+    let s=`<svg viewBox="0 0 120 120" width="${sz}" ${click?'id="cakeCanvas" style="cursor:pointer;touch-action:manipulation"':""}><defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".33" stop-color="#ffe066"/><stop offset=".66" stop-color="#9be8c4"/><stop offset="1" stop-color="#9bc8ff"/></linearGradient></defs><ellipse cx="60" cy="108" rx="56" ry="7" fill="#0002"/><rect x="2" y="103" width="116" height="6" rx="3" fill="#cfd6e6" stroke="#1d2340" stroke-width="2"/>`;
+    if(!c.tiers&&!sp)return s+`<text x="60" y="70" font-size="12" text-anchor="middle" fill="#888">Pick tiers & sponge</text></svg>`;
+    tiers.forEach(t=>{s+=`<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="6" fill="${sp?sp[2]:"#eee"}" stroke="#1d2340" stroke-width="2.5"/>`;
+      if(ic){const n=Math.floor((t.w-6)/9);s+=`<rect x="${t.x}" y="${t.y}" width="${t.w}" height="9" rx="5" fill="${ic[2]}" stroke="#1d2340" stroke-width="2"/>`+Array.from({length:n},(_,i)=>`<circle cx="${t.x+7+i*((t.w-14)/Math.max(1,n-1))}" cy="${t.y+9}" r="${i%2?2.8:3.8}" fill="${ic[2]}"/>`).join("")}});
+    for(let i=0;i<c.cn;i++){const x=60+(i-(c.cn-1)/2)*Math.min(10,(top.w-8)/Math.max(1,c.cn));s+=`<rect x="${x-2}" y="${top.y-14}" width="4" height="14" fill="#6ec8ff" stroke="#1d2340" stroke-width="1"/><path d="M${x} ${top.y-21}q4 4 0 7q-4-3 0-7z" fill="#ffb03d"/>`}
+    (c.tops||[]).forEach(p=>{const e=(TP.find(x=>x[0]===p[2])||tp||[0,"•"])[1];s+=`<text x="${p[0]}" y="${p[1]}" font-size="11" text-anchor="middle" dominant-baseline="middle">${e}</text>`});
+    if(!click&&c.tn&&tp)s+=`<text x="112" y="14" font-size="13" text-anchor="end" font-weight="bold">${tp[1]}×${c.tn}</text>`;
+    return s+"</svg>"}
+  function draw(){setScore(`🪙 ${coins} · ⏱ ${left} · 🎯 ${coins}/${goal}`);
+    const row=(arr,k,lab)=>`<div class="lbl">${lab}</div><div class="btnrow">${arr.map(a=>{const lock=a[a.length-1]>K.day;return `<button data-k="${k}" data-v="${a[0]}" class="${me[k]===a[0]?"sel":""}" ${lock?`disabled title="Day ${a[a.length-1]}"`:""}>${lock?"🔒":a[1]}</button>`}).join("")}</div>`;
+    const c=cust[sel];
+    S.innerHTML=`<div class="pad">
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${[0,1,2].map(i=>{const q=cust[i];if(!q)return `<div style="min-height:120px;border:3px dashed #aab;border-radius:16px;display:flex;align-items:center;justify-content:center;opacity:.5">🚪</div>`;
+      const p=q.pat/q.max;return `<button data-c="${i}" style="padding:4px;min-height:120px;display:flex;flex-direction:column;align-items:center;background:${sel===i?"#fff3c4":q.vip?"#fff8e0":"#fff"};${sel===i?"outline:4px solid #ffcf3d":""}">
+        <div style="font-size:22px;line-height:1">${q.vip?"👑":""}👽</div>${cakeSvg({...q.o,tops:[]},80)}
+        <div style="font-size:11px">${q.o.tiers} tier${q.o.tiers>1?"s":""} · 🕯️${q.o.cn}</div>
+        <div style="width:90%;height:7px;border:2px solid #1d2340;border-radius:9px;overflow:hidden;margin-top:2px"><div style="height:100%;width:${p*100}%;background:${p>.5?"#7be07b":p>.25?"#ffcf3d":"#ff5a5a"}"></div></div></button>`}).join("")}</div>
+    <p style="text-align:center;margin:6px 0;font-weight:700">${c?`Making a cake for ${c.vip?"👑 VIP ":""}customer ${sel+1}${combo>1?` · 🔥 Combo x${Math.min(combo,4)}`:""}`:"👆 Tap a customer to start their cake"}</p>
+    <div style="text-align:center;background:#fff;border:3px solid #1d2340;border-radius:20px;padding:4px">${cakeSvg(me,210,true)}<div style="font-size:13px">${me.tp?`👆 Tap the cake to add ${TP.find(x=>x[0]===me.tp)[1]} · <b>${me.tops.length} topping${me.tops.length===1?"":"s"} on it</b>`:"Pick a topping, then tap the cake to place it!"}</div></div>
+    <div class="lbl">🎂 Tiers</div><div class="btnrow">${[1,2,3].map(n=>`<button data-tier="${n}" class="${me.tiers===n?"sel":""}">${"🟫".repeat(n)}</button>`).join("")}</div>
     ${row(SP,"sp","🍰 Sponge")}${row(IC,"ic","🧁 Icing")}${row(TP,"tp","🍒 Topping")}
-    <div class="lbl">🕯️ Candles: ${me.cn}</div><div class="btnrow"><button data-c="-1">➖</button><button data-c="1">➕</button></div>
-    <div class="btnrow"><button id="serve" class="big" style="flex:1">🎂 Serve cake!</button><button id="bin">🗑️ Start again</button></div></div>`;
-  }
-  S.onclick=e=>{const b=e.target.closest("button");if(!b||T.id!=="cake"||left<=0)return;
-    if(b.dataset.k)me[b.dataset.k]=b.dataset.v;
-    if(b.dataset.c)me.cn=Math.max(0,Math.min(5,me.cn+ +b.dataset.c));
-    if(b.id==="bin")me={sp:null,ic:null,tp:null,cn:0};
-    if(b.id==="serve"){const ok=["sp","ic","tp","cn"].filter(k=>me[k]===want[k]).length;const c=ok*5+(ok===4?10:0);coins+=c;served++;toast(ok===4?`Perfect! 😍 +${c} 🪙`:ok>=2?`Nice! +${c} 🪙`:`Hmm... +${c} 🪙`);newOrder()}
+    <div class="lbl">🕯️ Candles: ${me.cn}</div><div class="btnrow"><button data-cn="-1">➖</button><button data-cn="1">➕</button><button id="undo">↩️ Undo topping</button></div>
+    <div class="btnrow"><button id="serve" class="big" style="flex:1">🎂 Serve!</button><button id="bin">🗑️ Start again</button></div></div>`}
+  function score(o){let ok=0;if(me.tiers===o.tiers)ok++;if(me.sp===o.sp)ok++;if(me.ic===o.ic)ok++;if(me.tops.filter(t=>t[2]===o.tp).length===o.tn&&me.tops.every(t=>t[2]===o.tp))ok++;if(me.cn===o.cn)ok++;return ok}
+  function startDay(){cust=[newCust(),null,null];sel=0;me=blank();coins=0;left=150;made=0;perfects=0;combo=0;goal=60+K.day*35;draw()}
+  S.onclick=e=>{if(T.id!=="cake"||!cust||left<=0)return;
+    const cv=e.target.closest("#cakeCanvas");if(cv){if(!me.tp){toast("Pick a topping first! 🍒");return}if(me.tops.length>=8){toast("That's enough toppings! 😄");return}
+      const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*120,y=(e.clientY-r.top)/r.height*120;me.tops.push([Math.max(8,Math.min(112,x)),Math.max(10,Math.min(100,y)),me.tp]);draw();return}
+    const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.c){sel=+b.dataset.c}
+    if(b.dataset.tier)me.tiers=+b.dataset.tier;
+    if(b.dataset.k){me[b.dataset.k]=b.dataset.v}
+    if(b.dataset.cn)me.cn=Math.max(0,Math.min(5,me.cn+ +b.dataset.cn));
+    if(b.id==="undo")me.tops.pop();
+    if(b.id==="bin")me=blank();
+    if(b.id==="serve"){const c=cust[sel];if(!c){toast("Tap a customer first! 👆");return}if(!me.tiers){toast("Pick how many tiers first! 🎂");return}if(!me.sp){toast("Pick a sponge first! 🍰");return}if(!me.ic){toast("Add some icing first! 🧁");return}if(!me.tops.length){toast("Add some toppings! Pick one, then tap ON the cake 🍒");return}const ok=score(c.o);
+      if(ok===5){combo++;perfects++}else combo=0;const m=Math.min(combo,4);
+      const pay=Math.round((ok*5+(ok===5?15:0)+Math.round(c.pat/c.max*8))*(c.vip?2:1))+(ok===5?(m-1)*5:0);coins+=pay;made++;
+      toast(ok===5?`😍 PERFECT! +${pay} 🪙${m>1?` combo x${m}!`:""}`:ok>=3?`🙂 Nice! +${pay} 🪙 (${ok}/5 right)`:`😕 Hmm... +${pay} 🪙 (${ok}/5 right)`);
+      cust[sel]=null;me=blank();const nx=cust.findIndex(q=>q);sel=nx>=0?nx:0}
     draw()};
-  newOrder();draw();
-  every(()=>{left-=1;setScore(`🪙 ${coins} · ⏱ ${Math.ceil(left)}`);if(left<=0)over("🎂 Bakery closed!",`You made ${served} cakes and earned ${coins} 🪙`,"cake",coins)},1000);
+  function lobby(){setScore(`🪙 ${K.coins} · 📅 Day ${K.day}`);
+    S.innerHTML=`<div class="pad" style="max-width:460px;margin:0 auto"><div style="background:#fff7d6;border:2px solid #1d2340;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.45"><b>How to play 🎂</b><br>1️⃣ Tap a customer to see their order<br>2️⃣ Pick tiers, sponge, icing and candles<br>3️⃣ Pick a topping, then <b>tap the cake</b> to place it. Match the number! (🍒×3)<br>4️⃣ Serve! 5/5 right = ✨ PERFECT and a combo 🔥<br>5️⃣ 👑 VIPs pay double. New flavours unlock every day 🔓</div>
+      <div style="text-align:center;font-size:22px;font-weight:700;margin:12px 0">📅 Day ${K.day} · 🪙 ${K.coins} saved</div>
+      <button id="go" class="big" style="width:100%">🎂 Open the bakery!</button></div>`;
+    S.onclick=e=>{if(e.target.closest("#go")){S.onclick=null;bind();startDay()}}}
+  const handler=S.onclick;function bind(){S.onclick=handler}
+  lobby();
+  every(()=>{if(!cust||left<=0)return;left--;
+    cust.forEach((q,i)=>{if(q){q.pat--;if(q.pat<=0){cust[i]=null;combo=0;toast("A customer got tired of waiting 😿")}}});
+    const empty=cust.findIndex(q=>!q);if(empty>=0&&left>6&&Math.random()<.25)cust[empty]=newCust();if(!cust.some(q=>q)&&left>6)cust[0]=newCust();
+    if(!cust[sel]){const nx=cust.findIndex(q=>q);if(nx>=0)sel=nx}
+    if(document.activeElement&&document.activeElement.tagName==="BUTTON")document.activeElement.blur();
+    draw();
+    if(left<=0){const win=coins>=goal;K.coins+=coins;if(win)K.day++;saveK("cake2",K);over(win?`🎂 Day ${K.day-1} done! ⭐`:"🎂 Bakery closed!",`You made ${made} cakes (${perfects} perfect ✨) and earned ${coins} 🪙${win?"<br>🔓 Tomorrow has new flavours!":`<br>You needed ${goal} 🪙 to unlock the next day. Try again!`}`,"cake",coins)}},1000);
 }
 /* ======================= 4 CASTLE DEFENCE ======================= */
 function castle(){
@@ -194,31 +249,58 @@ function castle(){
   });
 }
 /* ======================= 5 FISH TANK ======================= */
+const awakeMs=(a,b)=>Math.max(0,b-a);
 function fish(){
   const SHOPF=[["🐟",10],["🐠",25],["🦀",30],["🐡",40],["🐙",60],["🐢",80],["🦈",120],["🐳",250]];
   const DEC=[["🌿",15],["🪸",20],["🐚",10],["🏰",60],["🪨",8],["💎",150]];
-  let F=load("fish",{coins:30,fish:[],dec:[],food:100});
+  const MAX=1000;
+  let F=load("fish",{coins:30,fish:[],dec:[],ff:[]});let fishArm=0,tk=0;
+  if(!Array.isArray(F.ff)||F.ff.length!==F.fish.length)F.ff=F.fish.map((_,i)=>(F.ff&&F.ff[i]!=null)?F.ff[i]:(F.food!=null?F.food:100));
+  delete F.food;
+  const big=f=>SHOPF.findIndex(x=>x[0]===f)>=4; // big fish get hungry faster
   const tank=()=>S.querySelector("#tank");
+  const nHungry=()=>F.ff.filter(v=>v<=0).length, nFed=()=>F.ff.filter(v=>v>0).length;
+  const status=()=>{const h=nHungry();return !F.fish.length?"No fish yet":h===0?"😊 All fish are fed":h===F.fish.length?"😢 All fish are hungry! No coins!":`😟 ${h} hungry fish: coins come way slower!`};
+  const score=()=>setScore(`🪙 ${F.coins} · 🐟 ${F.fish.length}`);
+  function step(){ // one 5-second tick
+    tk++;F.ff=F.ff.map((v,i)=>Math.max(0,v-(big(F.fish[i])?2:1)));
+    const fed=nFed(),h=nHungry();
+    if(fed>0){if(h===0){if(tk%2===0)F.coins+=Math.max(1,Math.floor(fed/2))}else if(tk%6===0)F.coins+=1}
+    F.coins=Math.min(MAX,F.coins)}
   function draw(){
     S.innerHTML=`<div class="pad"><div id="tank" style="position:relative;height:min(46vh,360px);border:5px solid #1d2340;border-radius:20px;background:linear-gradient(#7fd3ff,#2a7ad1);overflow:hidden">
       <div style="position:absolute;left:0;right:0;bottom:0;height:16%;background:#f3d29a"></div>
       ${F.dec.map((d,i)=>`<span style="position:absolute;bottom:4%;left:${(i*13+5)%90}%;font-size:40px">${d}</span>`).join("")}</div>
-      <div class="btnrow" style="justify-content:center"><button id="feed">🍤 Feed fish</button><span style="font-weight:700;align-self:center">Food: ${Math.round(F.food)}%</span></div>
+      <div id="fstat" style="text-align:center;font-weight:700;margin-top:6px">${status()}</div>
+      <div class="btnrow" style="justify-content:center"><button id="feed">🍤 Feed all fish</button></div>
+      <p style="font-size:14px;text-align:center;margin:2px 0">Tap a fish to feed just that one 🐟</p>
       <div class="lbl">🐟 Buy fish</div><div class="btnrow">${SHOPF.map(([e,p])=>`<button data-f="${e}" data-p="${p}" ${F.coins<p?"disabled":""}>${e} ${p}🪙</button>`).join("")}</div>
       <div class="lbl">🪸 Decorations</div><div class="btnrow">${DEC.map(([e,p])=>`<button data-d="${e}" data-p="${p}" ${F.coins<p?"disabled":""}>${e} ${p}🪙</button>`).join("")}</div>
-      <p style="font-size:14px">Fed fish earn coins 🪙 for you, even while you're away! Keep the food above 0.</p></div>`;
-    F.fish.forEach((f,i)=>{const el=document.createElement("span");el.className="fsh";el.textContent=f;el.style.cssText=`position:absolute;font-size:${f==="🐳"?58:40}px;transition:left 3s ease-in-out,top 3s ease-in-out;left:${rnd(5,80)}%;top:${rnd(10,70)}%`;tank().appendChild(el)});
-    setScore(`🪙 ${F.coins} · 🐟 ${F.fish.length}`);
+      <p style="font-size:14px">Fed fish earn coins 🪙. Hungry fish earn nothing 😢 and make the fed fish earn way slower! Big fish get hungry faster. Most coins you can have: ${MAX} 🪙</p>
+      <button id="fishreset" style="width:100%;margin-top:6px">🔄 Start a new fish tank</button></div>`;
+    F.fish.forEach((f,i)=>{const el=document.createElement("span");el.className="fsh";el.dataset.i=i;
+      el.innerHTML=`${f}<span class="fhb" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:16px">${F.ff[i]<=0?"😢":""}</span>`;
+      el.style.cssText=`position:absolute;cursor:pointer;font-size:${f==="🐳"?58:40}px;transition:left 3s ease-in-out,top 3s ease-in-out;left:${rnd(5,80)}%;top:${rnd(10,70)}%`;tank().appendChild(el)});
+    score();
   }
-  // offline earnings
-  if(F.t){const sec=Math.min(8*3600,(Date.now()-F.t)/1000),earned=Math.floor(sec/5*F.fish.length*.5*(F.food>0?1:0));if(earned>0){F.coins+=earned;F.food=Math.max(0,F.food-sec/40);setTimeout(()=>toast(`Your fish earned ${earned} 🪙 while you were away!`),300)}}
-  S.onclick=e=>{const b=e.target.closest("button");if(!b||T.id!=="fish")return;
-    if(b.id==="feed"){F.food=100;const tk=tank();for(let i=0;i<8;i++){const f=document.createElement("span");f.textContent="•";f.style.cssText=`position:absolute;color:#a0522d;font-size:26px;left:${rnd(10,90)}%;top:0;transition:top 2s linear`;tk.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.top="80%"));setTimeout(()=>f.remove(),2100)}toast("Yum! 🍤");setScore(`🪙 ${F.coins} · 🐟 ${F.fish.length}`);save();S.querySelector("#feed").nextElementSibling.textContent="Food: 100%";return}
-    const p=+b.dataset.p;if(F.coins<p)return;F.coins-=p;if(b.dataset.f){F.fish.push(b.dataset.f);toast(`New fish! ${b.dataset.f}`)}if(b.dataset.d){F.dec.push(b.dataset.d)}save();draw()};
-  const save=()=>{F.t=Date.now();saveK("fish",F)};
-  draw();save();
+  function refresh(){score();const st=S.querySelector("#fstat");if(st)st.textContent=status();
+    S.querySelectorAll(".fsh").forEach(el=>{const v=F.ff[+el.dataset.i];el.style.opacity=v<=0?.6:1;const hb=el.querySelector(".fhb");if(hb)hb.textContent=v<=0?"😢":v<25?"🍤?":""});
+    S.querySelectorAll("[data-p]").forEach(x=>x.disabled=F.coins<+x.dataset.p)}
+  function crumbs(n,x){const tk2=tank();if(!tk2)return;for(let i=0;i<n;i++){const f=document.createElement("span");f.textContent="•";f.style.cssText=`position:absolute;color:#a0522d;font-size:26px;left:${x!=null?x+rnd(-4,4):rnd(10,90)}%;top:0;transition:top 2s linear`;tk2.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.top="80%"));setTimeout(()=>f.remove(),2100)}}
+  // time away: fish keep going (the arcade Sleep button freezes them)
+  if(F.t){const steps=Math.min(5760,Math.floor(awakeMs(F.t,Date.now())/5000)),c0=F.coins;for(let i=0;i<steps;i++)step();const got=F.coins-c0;
+    if(steps>2)setTimeout(()=>toast(nHungry()?`Some fish got hungry while you were away 😢 Earned ${got} 🪙`:got>0?`Your fish earned ${got} 🪙 while you were away!`:"Welcome back! 🐠"),300)}
+  S.onclick=e=>{if(T.id!=="fish")return;
+    const fe=e.target.closest(".fsh");if(fe){const i=+fe.dataset.i;F.ff[i]=100;crumbs(3,parseFloat(fe.style.left)||50);toast(`Yum! ${F.fish[i]} is full 🍤`);save();refresh();return}
+    const b=e.target.closest("button");if(!b)return;
+    if(b.id==="fishreset"){if(!fishArm){fishArm=1;b.textContent="Tap again to start over (your fish swim away!)";setTimeout(()=>{fishArm=0;const r=S.querySelector("#fishreset");if(r)r.textContent="🔄 Start a new fish tank"},3000);return}
+      fishArm=0;F={coins:0,fish:["🐟"],dec:[],ff:[100]};save();draw();toast("New fish tank! Here is 1 free fish 🐟");return}
+    if(b.id==="feed"){F.ff=F.ff.map(()=>100);crumbs(8);toast("Yum! All fish are full 🍤");save();refresh();return}
+    const p=+b.dataset.p;if(!p||F.coins<p)return;F.coins-=p;if(b.dataset.f){F.fish.push(b.dataset.f);F.ff.push(100);toast(`New fish! ${b.dataset.f}`)}if(b.dataset.d){F.dec.push(b.dataset.d)}save();draw()};
+  const save=()=>{F.coins=Math.min(MAX,F.coins);F.t=Date.now();saveK("fish",F)};
+  draw();save();refresh();
   every(()=>{S.querySelectorAll(".fsh").forEach(el=>{el.style.left=rnd(2,82)+"%";el.style.top=rnd(8,68)+"%";el.style.transform=Math.random()<.5?"scaleX(-1)":"none"})},3000);
-  every(()=>{F.food=Math.max(0,F.food-1);if(F.food>0&&F.fish.length){F.coins+=Math.max(1,Math.floor(F.fish.length*.5))}setScore(`🪙 ${F.coins} · 🐟 ${F.fish.length}`);const fd=S.querySelector("#feed");if(fd)fd.nextElementSibling.textContent=`Food: ${Math.round(F.food)}%`;S.querySelectorAll("[data-p]").forEach(x=>x.disabled=F.coins<+x.dataset.p);save()},5000);
+  every(()=>{step();refresh();save()},5000);
 }
 /* ======================= 6 RHYTHM TAPPER ======================= */
 function rhythm(){
@@ -247,63 +329,166 @@ function rhythm(){
 }
 /* ======================= 7 SPACE PUZZLE ======================= */
 function puzzle(){
-  const PICS=["🚀","🌍","⭐","🌙","☄️","🪐","👽","🛸"];let n=3,tiles,moves,done;
+  const PICS=["🚀","🌍","⭐","🌙","☄️","🪐","👽","🛸"];
+  let P=load("puzzle2",{open:2,stars:{}});let n=Math.min(P.open,3),tiles,moves,done;
+  const NAMES={2:"Tiny",3:"Easy",4:"Medium",5:"Tricky",6:"Hard",7:"Harder",8:"Super hard",9:"Mega hard",10:"HARDEST"};
   const solved=()=>tiles.every((v,i)=>v===(i===n*n-1?0:i+1));
-  function shuffle(){tiles=[...Array(n*n-1)].map((_,i)=>i+1).concat(0);let e=n*n-1,prev=-1;for(let k=0;k<200;k++){const nb=nbrs(e).filter(x=>x!==prev);const p=pick(nb);[tiles[e],tiles[p]]=[tiles[p],tiles[e]];prev=e;e=p}moves=0;done=false;if(solved())shuffle()}
   function nbrs(i){const r=Math.floor(i/n),c=i%n,a=[];if(r>0)a.push(i-n);if(r<n-1)a.push(i+n);if(c>0)a.push(i-1);if(c<n-1)a.push(i+1);return a}
-  function draw(){setScore(`👣 ${moves} moves`);
-    S.innerHTML=`<div class="pad" style="text-align:center"><p style="margin:4px 0">Slide the tiles into order <b>1 to ${n*n-1}</b>! Tap a tile next to the empty space. 🚀</p>
-    <div class="btnrow" style="justify-content:center"><button data-n="3" class="${n===3?"sel":""}">Easy 3×3</button><button data-n="4" class="${n===4?"sel":""}">Hard 4×4</button><button id="sh">🔀 Shuffle</button></div>
-    <div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:6px;width:min(92vw,380px);margin:8px auto;background:#1d2340;padding:6px;border-radius:16px">${tiles.map((v,i)=>v?`<button data-i="${i}" style="aspect-ratio:1;font-size:${n===3?30:22}px;background:${["#ff9ad5","#ffd34d","#7be07b","#6ec8ff","#b98cff","#ff9a3d"][v%6]};display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1">${PICS[(v-1)%PICS.length]}<span style="font-size:${n===3?22:16}px">${v}</span></button>`:`<div></div>`).join("")}</div>
-    ${done?`<h3>🎉 You did it in ${moves} moves!</h3>`:""}</div>`}
+  function shuffle(){do{tiles=[...Array(n*n-1)].map((_,i)=>i+1).concat(0);let e=n*n-1,prev=-1;const steps=Math.max(40,n*n*30)+Math.floor(Math.random()*n*n*4);for(let k=0;k<steps;k++){let nb=nbrs(e).filter(x=>x!==prev);if(Math.random()<.15)nb=nbrs(e);const p=pick(nb);[tiles[e],tiles[p]]=[tiles[p],tiles[e]];prev=e;e=p}}while(solved());moves=0;done=false}
+  function draw(){setScore(`🧩 ${n}×${n} · 👣 ${moves}`);const big=n<=5,fs=Math.max(11,Math.floor(150/n));
+    S.innerHTML=`<div class="pad" style="text-align:center"><p style="margin:4px 0">Slide the tiles into order <b>1 to ${n*n-1}</b>! Tap a tile next to the empty space. 🚀<br>Finish a level to unlock the next one 🔓</p>
+    <div class="btnrow" style="justify-content:center">${[2,3,4,5,6,7,8,9,10].map(k=>k<=P.open?`<button data-n="${k}" class="${n===k?"sel":""}" style="${n===k?"background:#ffcf3d":""}">${k}×${k}${P.stars[k]?" ⭐":""}</button>`:`<button disabled style="opacity:.5">🔒 ${k}×${k}</button>`).join("")}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0;flex-wrap:wrap"><b>Level ${n-1}: ${NAMES[n]} ${n}×${n}</b><button id="sh" style="background:#ffcf3d;font-size:18px">🔀 Shuffle</button></div>
+    <div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:${n>7?2:n>4?4:6}px;width:min(94vw,${n>6?440:380}px);margin:6px auto;background:#1d2340;padding:${n>7?3:6}px;border-radius:14px">${tiles.map((v,i)=>v?`<button data-i="${i}" style="aspect-ratio:1;min-height:0;min-width:0;padding:0;border-width:${n>6?1:2}px;border-radius:${n>6?5:10}px;box-shadow:none;font-size:${fs}px;background:${["#ff9ad5","#ffd34d","#7be07b","#6ec8ff","#b98cff","#ff9a3d"][v%6]};display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1">${big?PICS[(v-1)%PICS.length]:""}<span style="font-size:${big?Math.floor(fs*.75):fs}px;font-weight:700">${v}</span></button>`:`<div></div>`).join("")}</div>
+    ${done?`<h3 style="margin:6px 0">🎉 You solved ${n}×${n} in ${moves} moves!</h3><div class="btnrow" style="justify-content:center">${n<10?`<button id="next" class="big">➡️ Next level: ${n+1}×${n+1}</button>`:`<b>🏆 You beat the HARDEST level!</b>`}<button id="sh2">🔀 Shuffle & play again</button></div>`:""}</div>`}
   S.onclick=e=>{const b=e.target.closest("button");if(!b||T.id!=="puzzle")return;
-    if(b.dataset.n){n=+b.dataset.n;shuffle()}if(b.id==="sh")shuffle();
-    if(b.dataset.i&&!done){const i=+b.dataset.i,e0=tiles.indexOf(0);if(nbrs(e0).includes(i)){[tiles[e0],tiles[i]]=[tiles[i],tiles[e0]];moves++;if(solved()){done=true;const sc=Math.max(1,(n===3?300:900)-moves);best("puzzle",sc);toast("🎉 Solved!")}}}
+    if(b.dataset.n){n=+b.dataset.n;shuffle()}
+    if(b.id==="sh"||b.id==="sh2"||b.id==="sh3")shuffle();
+    if(b.id==="next"){n=Math.min(10,n+1);shuffle()}
+    if(b.dataset.i&&!done){const i=+b.dataset.i,e0=tiles.indexOf(0);if(nbrs(e0).includes(i)){[tiles[e0],tiles[i]]=[tiles[i],tiles[e0]];moves++;
+      if(solved()){done=true;P.stars[n]=1;if(n<10&&P.open<n+1){P.open=n+1;toast(`🔓 ${n+1}×${n+1} unlocked!`)}else toast("🎉 Solved!");saveK("puzzle2",P);const sc=Math.max(1,n*n*n*10-moves);best("puzzle",Math.max(best("puzzle"),sc))}}}
     draw()};
   shuffle();draw();
 }
 /* ======================= 8 SUPERHERO CITY ======================= */
 function hero(){
-  const C=canvas();let x,y,tx,ty,items=[],winds=[],score=0,left=60,on=false,stun=0,t=0;const k={};
+  const C=canvas();let x,y,tx,ty,on=false,t=0,stun=0,inv=0,score=0,lives=5,wave=0,combo=0,comboT=0,banner=0,bannerTxt="";
+  let ppl=[],fires=[],vils=[],winds=[],pows=[],parts=[],carry=[],goal,done,zone;const pw={spd:0,str:0,sh:0};const k={};
   x=tx=C.W/2;y=ty=C.H/2;
-  intro("🦸 Superhero city","Fly around the city!<br>👆 Drag your finger (or use arrow keys) to fly<br>🙋 Rescue people: <b>+5</b> · ⭐ Stars: <b>+1</b><br>🌪️ Avoid the tornadoes!",()=>{on=true;every(()=>{left--;if(left<=0){on=false;over("🦸 Hero time is up!",`You scored ${score}!`,"hero",score)}},1000)});
+  const MAXL=5,d2=(a,b,c,e)=>Math.hypot(a-c,b-e);
+  function newWave(){wave++;goal={r:2+wave,f:1+Math.floor(wave*.8),v:wave>=2?Math.floor(wave/2):0};done={r:0,f:0,v:0};ppl=[];fires=[];vils=[];winds=[];pows=[];carry=[];
+    zone={x:rnd(80,Math.max(81,C.W-80)),y:C.H-60};banner=2.5;bannerTxt=`🌊 Wave ${wave}!`}
+  function burst(px,py,col,n=14){for(let i=0;i<n;i++){const a=Math.random()*7,s=rnd(60,220);parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.7,c:col})}}
+  function add(n,px,py,msg){combo=comboT>0?combo+1:1;comboT=3;const m=Math.min(combo,5);score+=n*m;toast(m>1?`${msg} x${m} combo! 🔥`:msg);burst(px,py,"#ffcf3d")}
+  function hurt(msg){if(inv>0||pw.sh>0)return;lives--;inv=1.6;combo=0;toast(msg);burst(x,y,"#ff5a5a",20);
+    if(carry.length){carry.forEach(()=>ppl.push({x:x+rnd(-60,60),y:Math.max(60,y+rnd(-40,40)),b:rnd(0,7)}));carry=[]}
+    if(lives<=0){on=false;over("🦸 The city needs a rest!",`You reached wave ${wave} and scored ${score}!`,"hero",score)}}
+  intro("🦸 Superhero city",`Fly around and save the city!<br>👆 Drag your finger (or arrow keys) to fly<br>🙋 Grab people and fly them to the 🏥 hospital<br>🔥 Hover over fires to put them out<br>🦹 Villains chase you! Grab 💪 to knock them out<br>⚡ Speed · 💪 Strength · 🛡️ Shield power-ups<br>🌪️ Tornadoes make you drop people<br>Finish each wave's missions. You have 5 lives 💚`,()=>{on=true;newWave()});
   const mv=e=>{const r=C.cv.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top-(e.pointerType==="touch"?50:0)};
   C.cv.addEventListener("pointerdown",mv);C.cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="mouse")mv(e)});
-  T.key=(e,d)=>{k[e.key]=d;if(e.key.startsWith("Arrow"))e.preventDefault()};
-  loop(dt=>{const {cx,W,H}=C;
-    if(on){t+=dt;const sp=320*dt;if(k.ArrowLeft)tx-=sp;if(k.ArrowRight)tx+=sp;if(k.ArrowUp)ty-=sp;if(k.ArrowDown)ty+=sp;tx=Math.max(20,Math.min(W-20,tx));ty=Math.max(20,Math.min(H-20,ty));
-      if(stun<=0){x+=(tx-x)*Math.min(1,dt*6);y+=(ty-y)*Math.min(1,dt*6)}stun=Math.max(0,stun-dt);
-      if(items.length<7&&Math.random()<dt*1.5)items.push({x:rnd(30,W-30),y:rnd(30,H-60),k:Math.random()<.3?"🙋":"⭐",l:8});
-      if(winds.length<2+Math.floor(t/20)&&Math.random()<dt*.4)winds.push({x:Math.random()<.5?-30:W+30,y:rnd(40,H-40),vx:rnd(50,110)*(Math.random()<.5?1:-1),vy:rnd(-40,40)});
-      items.forEach(i=>{i.l-=dt;if(Math.hypot(i.x-x,i.y-y)<40){i.l=0;score+=i.k==="🙋"?5:1;toast(i.k==="🙋"?"Saved! +5 🙋":"+1 ⭐")}});items=items.filter(i=>i.l>0);
-      winds.forEach(w=>{w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.y<30||w.y>H-30)w.vy*=-1;if(w.x<-40&&w.vx<0||w.x>W+40&&w.vx>0)w.vx*=-1;if(stun<=0&&Math.hypot(w.x-x,w.y-y)<45){stun=1.2;score=Math.max(0,score-3);toast("Whoa! 🌪️ -3")}});
-      setScore(`⭐ ${score} · ⏱ ${left}`)}
-    cx.fillStyle="#9ed8ff";cx.fillRect(0,0,W,H);
-    for(let i=0;i<8;i++){const bw=W/8;cx.fillStyle=["#6b7fa8","#8094c0","#5a6d96"][i%3];const bh=H*(.25+((i*37)%30)/100);cx.fillRect(i*bw,H-bh,bw-4,bh);cx.fillStyle="#ffe88a";for(let r=0;r<4;r++)for(let c=0;c<2;c++)cx.fillRect(i*bw+8+c*bw/2.5,H-bh+12+r*22,8,10)}
-    items.forEach(i=>emo(cx,i.k,i.x,i.y+Math.sin(t*4+i.x)*3,i.k==="🙋"?40:32));winds.forEach(w=>emo(cx,"🌪️",w.x,w.y,52));
-    cx.save();cx.translate(x,y);if(stun>0)cx.rotate(t*20);emo(cx,"🦸",0,0,52);cx.restore();
+  T.key=(e,dn)=>{k[e.key]=dn;if(e.key.startsWith("Arrow"))e.preventDefault()};
+  let bld=[],bW=0;
+  function buildings(W,H){if(bW===W&&bld.length)return;bW=W;bld=[];let bx=0;while(bx<W){const w=rnd(50,90),h=H*rnd(.22,.48);bld.push({x:bx,w,h,c:pick(["#6b7fa8","#8094c0","#5a6d96","#7a6ea8"])});bx+=w+4}}
+  loop(dt=>{const {cx,W,H}=C;buildings(W,H);
+    if(on){t+=dt;const fast=pw.spd>0,sp=(fast?560:340)*dt;
+      if(k.ArrowLeft)tx-=sp;if(k.ArrowRight)tx+=sp;if(k.ArrowUp)ty-=sp;if(k.ArrowDown)ty+=sp;tx=Math.max(20,Math.min(W-20,tx));ty=Math.max(20,Math.min(H-20,ty));
+      if(stun<=0){const f=Math.min(1,dt*(fast?12:6));x+=(tx-x)*f;y+=(ty-y)*f}
+      stun=Math.max(0,stun-dt);inv=Math.max(0,inv-dt);comboT=Math.max(0,comboT-dt);banner=Math.max(0,banner-dt);for(const p in pw)pw[p]=Math.max(0,pw[p]-dt);
+      zone.y=H-60;zone.x=Math.min(zone.x,W-60);
+      // spawning
+      const needR=goal.r-done.r-carry.length;if(ppl.length<Math.min(needR,4)&&Math.random()<dt*1.4){const px=rnd(40,W-40);if(Math.abs(px-zone.x)>90)ppl.push({x:px,y:rnd(60,H-150),b:rnd(0,7)})}
+      if(fires.length<Math.min(goal.f-done.f,3)&&Math.random()<dt*.8){const b=pick(bld);fires.push({x:b.x+b.w/2,y:H-b.h-6,p:0,age:0})}
+      if(vils.length<Math.min(goal.v-done.v,3)&&Math.random()<dt*.5){const L=Math.random()<.5;vils.push({x:L?-30:W+30,y:rnd(40,H*.6)})}
+      if(wave>=2&&winds.length<Math.min(4,Math.floor(wave/2))&&Math.random()<dt*.3)winds.push({x:Math.random()<.5?-30:W+30,y:rnd(40,H-80),vx:rnd(50,100)*(Math.random()<.5?1:-1),vy:rnd(-40,40)});
+      if(pows.length<1&&Math.random()<dt*(goal.v>done.v?.15:.07))pows.push({x:rnd(40,W-40),y:rnd(60,H-150),k:pick(goal.v>done.v?["str","str","spd","sh"]:["spd","sh","str"]),l:9});
+      // people
+      const cap=pw.str>0?4:2;ppl=ppl.filter(p=>{if(stun<=0&&carry.length<cap&&d2(p.x,p.y,x,y)<38){carry.push(1);toast("Got you! 🙋 Fly to the 🏥");return false}return true});
+      if(carry.length&&d2(x,y,zone.x,zone.y)<55){const n=carry.length;done.r+=n;carry=[];add(10*n,zone.x,zone.y,`Saved ${n}! +${10*n} 🏥`)}
+      // fires
+      fires=fires.filter(f=>{f.age+=dt;if(d2(f.x,f.y,x,y)<48){f.p+=dt/.8}else f.p=Math.max(0,f.p-dt*.3);
+        if(f.p>=1){done.f++;add(5,f.x,f.y,"Fire out! +5 💧");return false}
+        if(f.age>20){hurt("🔥 A fire burned too long!");return false}return true});
+      // villains
+      vils=vils.filter(v=>{const a=Math.atan2(y-v.y,x-v.x),s=(55+wave*8)*dt;v.x+=Math.cos(a)*s;v.y+=Math.sin(a)*s;
+        if(d2(v.x,v.y,x,y)<40){if(pw.str>0){done.v++;add(15,v.x,v.y,"POW! 💥 +15");return false}hurt("Ouch! 🦹 Get 💪 to beat villains!");v.x+=Math.cos(a)*-120;v.y+=Math.sin(a)*-120}return true});
+      // tornadoes
+      winds.forEach(w=>{w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.y<30||w.y>H-80)w.vy*=-1;if(w.x<-40&&w.vx<0||w.x>W+40&&w.vx>0)w.vx*=-1;
+        if(stun<=0&&pw.sh<=0&&d2(w.x,w.y,x,y)<45){stun=1.2;toast("Whoa! 🌪️ Dizzy!");if(carry.length){carry.forEach(()=>ppl.push({x:x+rnd(-70,70),y:Math.max(60,Math.min(H-150,y+rnd(-50,50))),b:rnd(0,7)}));carry=[];toast("🌪️ You dropped them! Pick them up again")}}});
+      // power-ups
+      pows=pows.filter(p=>{p.l-=dt;if(d2(p.x,p.y,x,y)<38){pw[p.k]=8;toast({spd:"⚡ SUPER SPEED!",str:"💪 SUPER STRENGTH! Beat the villains!",sh:"🛡️ SHIELD ON!"}[p.k]);burst(p.x,p.y,"#7be0ff");return false}return p.l>0});
+      parts=parts.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;return p.l>0});
+      if(done.r>=goal.r&&done.f>=goal.f&&done.v>=goal.v){const bonus=20*wave;score+=bonus;if(lives<MAXL)lives++;toast(`⭐ Wave ${wave} done! +${bonus}${lives<=MAXL?" +1 💚":""}`);burst(W/2,H/2,"#7be07b",40);newWave()}
+      setScore(`⭐ ${score} · 🌊 ${wave} · ${"💚".repeat(Math.max(0,lives))}`)}
+    // ---- draw ----
+    const ph=((wave-1)%3+3)%3,sky=[["#7cc8ff","#cdeeff"],["#ff9a6b","#ffd7a8"],["#16194a","#3c3f8f"]][ph];
+    const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    if(ph===2){cx.fillStyle="#fff";for(let i=0;i<40;i++)cx.fillRect((i*97)%W,(i*53)%(H*.5),2,2);emo(cx,"🌙",W-50,50,40)}else emo(cx,ph?"🌇":"☀️",W-50,50,40);
+    cx.fillStyle="#ffffffaa";for(let i=0;i<4;i++){const cxp=((i*230-t*25)%(W+200)+W+200)%(W+200)-100;cx.beginPath();cx.ellipse(cxp,70+i*45,55,18,0,0,7);cx.fill()}
+    bld.forEach(b=>{cx.fillStyle=b.c;cx.fillRect(b.x,H-b.h,b.w,b.h);cx.fillStyle=ph===2?"#ffe88a":"#dff3ff";for(let r=0;r<Math.floor(b.h/26)-1;r++)for(let c=0;c<Math.floor(b.w/22);c++)cx.fillRect(b.x+6+c*22,H-b.h+10+r*26,10,12)});
+    if(zone){const pul=1+Math.sin(t*5)*.08;cx.fillStyle="#eaffeaee";cx.strokeStyle="#2e9e3e";cx.lineWidth=5;cx.beginPath();cx.arc(zone.x,zone.y,50*pul,0,7);cx.fill();cx.stroke();emo(cx,"🏥",zone.x,zone.y,46)}
+    fires.forEach(f=>{const s=34+Math.sin(t*12+f.x)*4+f.age*.8;emo(cx,"🔥",f.x,f.y-s/2,s);if(f.p>0){cx.strokeStyle="#3da0ff";cx.lineWidth=6;cx.beginPath();cx.arc(f.x,f.y-s/2,30,-1.57,-1.57+f.p*6.28);cx.stroke()}});
+    ppl.forEach(p=>{const by=p.y+Math.sin(t*4+p.b)*4;emo(cx,"🙋",p.x,by,38);cx.font="bold 12px sans-serif";cx.fillStyle="#1d2340";cx.fillText("HELP!",p.x,by-30)});
+    pows.forEach(p=>{cx.fillStyle="#ffffffcc";cx.beginPath();cx.arc(p.x,p.y,26+Math.sin(t*6)*3,0,7);cx.fill();emo(cx,{spd:"⚡",str:"💪",sh:"🛡️"}[p.k],p.x,p.y,34)});
+    vils.forEach(v=>{emo(cx,"🦹",v.x,v.y,46);if(pw.str>0){cx.font="bold 13px sans-serif";cx.fillStyle="#ff5a5a";cx.fillText("😱",v.x+18,v.y-22)}});
+    winds.forEach(w=>emo(cx,"🌪️",w.x,w.y,54));
+    parts.forEach(p=>{cx.globalAlpha=Math.max(0,p.l/.7);cx.fillStyle=p.c;cx.fillRect(p.x-3,p.y-3,6,6)});cx.globalAlpha=1;
+    carry.forEach((_,i)=>emo(cx,"🙋",x-26-i*18,y+22,26));
+    if(pw.spd>0){cx.strokeStyle="#ffffffaa";cx.lineWidth=3;for(let i=0;i<4;i++){cx.beginPath();cx.moveTo(x-30-i*6,y-12+i*8);cx.lineTo(x-60-i*10,y-12+i*8);cx.stroke()}}
+    if(pw.sh>0){cx.strokeStyle="#5ad1ff";cx.lineWidth=4;cx.beginPath();cx.arc(x,y,40,0,7);cx.stroke()}
+    if(pw.str>0){cx.fillStyle="#ffcf3d55";cx.beginPath();cx.arc(x,y,36+Math.sin(t*10)*4,0,7);cx.fill()}
+    cx.save();cx.translate(x,y);if(stun>0)cx.rotate(t*20);if(inv>0&&Math.floor(inv*10)%2)cx.globalAlpha=.4;emo(cx,"🦸",0,0,pw.str>0?62:52);cx.restore();
+    if(goal){cx.fillStyle="#ffffffdd";cx.strokeStyle="#1d2340";cx.lineWidth=3;const bw=190,bh=36+(pw.spd||pw.str||pw.sh?22:0)+(combo>1&&comboT>0?20:0);cx.beginPath();cx.roundRect?cx.roundRect(8,8,bw,bh,12):cx.rect(8,8,bw,bh);cx.fill();cx.stroke();
+      cx.fillStyle="#1d2340";cx.font="bold 15px sans-serif";cx.textAlign="left";cx.textBaseline="middle";
+      cx.fillText(`🙋 ${done.r}/${goal.r}  🔥 ${done.f}/${goal.f}${goal.v?`  🦹 ${done.v}/${goal.v}`:""}`,18,27);
+      let yy=49;const act=[pw.spd>0&&`⚡${Math.ceil(pw.spd)}`,pw.str>0&&`💪${Math.ceil(pw.str)}`,pw.sh>0&&`🛡️${Math.ceil(pw.sh)}`].filter(Boolean).join("  ");if(act){cx.fillText(act,18,yy);yy+=21}
+      if(combo>1&&comboT>0){cx.fillStyle="#e0457b";cx.fillText(`🔥 Combo x${Math.min(combo,5)}`,18,yy)}cx.textAlign="center"}
+    if(banner>0){cx.globalAlpha=Math.min(1,banner);cx.fillStyle="#1d2340";cx.font="bold 44px sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(bannerTxt,W/2,H*.38);cx.font="bold 18px sans-serif";cx.fillText(`Save ${goal.r} 🙋 · Put out ${goal.f} 🔥${goal.v?` · Beat ${goal.v} 🦹`:""}`,W/2,H*.38+40);cx.globalAlpha=1}
   });
 }
 /* ======================= 9 PET HOTEL ======================= */
 function hotel(){
-  const PETS=["🐶","🐱","🐰","🐹","🐢","🦜","🐷","🦊"],NEEDS=[["food","🍖"],["water","💧"],["play","🎾"],["bath","🛁"],["sleep","🛏️"]];
-  let rooms=[null,null,null,null],sel=-1,coins=0,left=90,id=0,happy=0;
-  function spawn(){const i=rooms.findIndex(r=>!r);if(i<0)return;const k=2+Math.floor(Math.random()*2);rooms[i]={id:++id,e:pick(PETS),needs:[...NEEDS].sort(()=>Math.random()-.5).slice(0,k).map(n=>n[0]),pat:40,max:40}}
-  function draw(){setScore(`🪙 ${coins} · ⏱ ${left}`);
-    S.innerHTML=`<div class="pad"><p style="margin:2px 0;text-align:center">1️⃣ Tap a pet · 2️⃣ Tap what it needs · when it's happy, it goes home and pays you! 🏨</p>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${rooms.map((r,i)=>`<button data-r="${i}" style="min-height:130px;background:${sel===i?"#fff3c4":"#fff"};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">${r?`<div style="font-size:20px;background:#eef;border-radius:12px;padding:0 6px">${r.needs.map(n=>NEEDS.find(x=>x[0]===n)[1]).join(" ")}</div><div style="font-size:50px;line-height:1">${r.e}</div><div style="width:80%;height:8px;border:2px solid #1d2340;border-radius:9px;overflow:hidden"><div style="height:100%;width:${r.pat/r.max*100}%;background:${r.pat/r.max>.4?"#7be07b":"#ff5a5a"}"></div></div>`:`<span style="font-size:30px;opacity:.4">🚪</span><small>Empty room</small>`}</button>`).join("")}</div>
-    <div class="btnrow" style="justify-content:center;margin-top:10px">${NEEDS.map(n=>`<button data-n="${n[0]}" style="font-size:28px;min-width:58px">${n[1]}</button>`).join("")}</div></div>`}
-  S.onclick=e=>{const b=e.target.closest("button");if(!b||T.id!=="hotel"||left<=0)return;
-    if(b.dataset.r){sel=+b.dataset.r}
-    if(b.dataset.n){if(sel<0||!rooms[sel]){toast("Tap a pet first! 👆");return}const r=rooms[sel];if(r.needs[0]===b.dataset.n||r.needs.includes(b.dataset.n)){r.needs.splice(r.needs.indexOf(b.dataset.n),1);if(!r.needs.length){const c=10+Math.round(r.pat/r.max*10);coins+=c;happy++;toast(`${r.e} is happy! +${c} 🪙`);rooms[sel]=null;sel=-1}}else toast(`${r.e} doesn't need that! 🙈`)}
-    draw()};
-  spawn();spawn();draw();
-  every(()=>{left--;rooms.forEach((r,i)=>{if(r){r.pat--;if(r.pat<=0){rooms[i]=null;if(sel===i)sel=-1;toast(`${r.e} went home grumpy 😿`)}}});if(Math.random()<.35)spawn();if(!rooms.some(r=>r))spawn();draw();if(left<=0)over("🏨 Hotel closed for today!",`${happy} happy pets and ${coins} 🪙!`,"hotel",coins)},1000);
+  const PETS=["🐶","🐱","🐰","🐹","🐢","🦜","🐷","🦊"],RARE=["🦄","🐼","🦁","🐉"];
+  const NEEDS=[["food","🍖"],["water","💧"],["play","🎾"],["bath","🛁"],["sleep","🛏️"]],TOOLS=[...NEEDS,["clean","🧹"]];
+  let H=load("hotel2",{coins:0,day:1,rooms:4,feeder:0,toys:0,spa:0,decor:0,rare:0});
+  const saveH=()=>saveK("hotel2",H);
+  const SHOP=[["rooms","🚪 New room","More pets at once",[100,200,350,500],4],["decor","🪴 Cozy decor","Pets wait longer",[80,160,300]],["feeder","🍖 Auto feeder","Food is served by itself",[150]],["toys","🎾 Toy room","Pets play by themselves",[200]],["spa","🛁 Robot spa","Baths happen by themselves",[250]],["rare","🦄 Rare pets","Unlock rare pets that pay double",[120,250,400,600]]];
+  const lvl=k=>k==="rooms"?H.rooms-4:H[k];
+  let rooms,tool=null,coins,left,happy,grumpy,combo,lastHappy,runner,goal,id=0;
+  function lobby(){setScore(`🪙 ${H.coins} · 📅 Day ${H.day}`);
+    S.innerHTML=`<div class="pad" style="max-width:480px;margin:0 auto">
+      <div style="background:#fff7d6;border:2px solid #1d2340;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.45"><b>How to play 🏨</b><br>1️⃣ Pick a tool at the bottom (🍖💧🎾🛁🛏️🧹)<br>2️⃣ Tap every pet that needs it. The tool stays picked!<br>3️⃣ Happy pets pay you. Be quick for a <b>combo</b> 🔥<br>4️⃣ Clean up 💩 messes and catch pets that run away 🏃<br>5️⃣ 👑 VIP pets pay triple! Spend coins on upgrades</div>
+      <div style="text-align:center;font-size:22px;font-weight:700;margin:10px 0">🪙 ${H.coins} · 📅 Day ${H.day} · 🚪 ${H.rooms} rooms</div>
+      <div class="lbl">🛒 Hotel upgrades</div>
+      ${SHOP.map(([k,n,d,c])=>{const lv=lvl(k),mx=lv>=c.length,cost=c[lv];return `<div style="display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #1d2340;border-radius:12px;padding:6px 10px;margin:6px 0"><div style="flex:1"><b>${n}</b> ${"⭐".repeat(lv)}<br><span style="font-size:13px">${d}</span></div>${mx?"<b>MAX ✅</b>":`<button data-up="${k}" ${H.coins<cost?"disabled":""}>${cost} 🪙</button>`}</div>`}).join("")}
+      <button id="openday" class="big" style="width:100%;margin-top:10px">🏨 Open the hotel for Day ${H.day}!</button></div>`}
+  function spawn(){const i=rooms.findIndex(r=>!r);if(i<0)return;const k=2+Math.floor(Math.random()*Math.min(3,1+H.day/3));
+    const rare=H.rare&&Math.random()<.18,vip=!rare&&Math.random()<.1,max=34+H.decor*8;
+    rooms[i]={id:++id,e:rare?RARE[Math.floor(Math.random()*H.rare)]:pick(PETS),rare,vip,needs:[...NEEDS].sort(()=>Math.random()-.5).slice(0,k).map(n=>n[0]),pat:max,max,age:0,mess:false,pop:0}}
+  function openDay(){rooms=Array(H.rooms).fill(null);tool=null;coins=0;left=75;happy=0;grumpy=0;combo=0;lastHappy=-9;runner=null;goal=6+H.day*2;spawn();spawn();draw()}
+  function needIcon(n){return NEEDS.find(x=>x[0]===n)[1]}
+  function draw(){setScore(`🪙 ${coins} · ⏱ ${left} · 😊 ${happy}/${goal}`);
+    S.innerHTML=`<div class="pad" style="position:relative">
+    <p style="margin:2px 0;text-align:center;font-weight:700">${tool?`Using ${TOOLS.find(t=>t[0]===tool)[1]}: tap the pets that need it!`:"👇 Pick a tool at the bottom first"}${combo>1&&left-lastHappy>-3?` · 🔥 Combo x${Math.min(combo,3)}`:""}</p>
+    <div style="display:grid;grid-template-columns:repeat(${rooms.length>4?3:2},minmax(0,1fr));gap:8px">${rooms.map((r,i)=>`<button data-r="${i}" style="position:relative;min-height:${rooms.length>4?112:130}px;background:${r&&r.vip?"#fff3c4":r&&r.rare?"#f1e6ff":"#fff"};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;${r&&r.pop?"transform:scale(1.06)":""}">${r?`
+      ${r.vip?`<span style="position:absolute;top:2px;left:6px;font-size:16px">👑</span>`:r.rare?`<span style="position:absolute;top:2px;left:6px;font-size:14px">✨</span>`:""}
+      <div style="font-size:19px;background:#eef;border-radius:12px;padding:0 6px">${r.needs.map(n=>`<span style="${tool===n?"background:#ffcf3d;border-radius:6px":""}">${needIcon(n)}</span>`).join(" ")||"😊"}${r.mess?` <span style="background:#ffd0d0;border-radius:6px">💩</span>`:""}</div>
+      <div style="font-size:${rooms.length>4?40:48}px;line-height:1">${r.e}</div>
+      <div style="width:80%;height:8px;border:2px solid #1d2340;border-radius:9px;overflow:hidden"><div style="height:100%;width:${r.pat/r.max*100}%;background:${r.pat/r.max>.4?"#7be07b":"#ff5a5a"}"></div></div>`:`<span style="font-size:30px;opacity:.4">🚪</span><small>Empty room</small>`}</button>`).join("")}</div>
+    <div class="btnrow" style="justify-content:center;margin-top:10px">${TOOLS.map(n=>`<button data-n="${n[0]}" class="${tool===n[0]?"sel":""}" style="font-size:28px;min-width:54px;${tool===n[0]?"transform:scale(1.15);background:#ffcf3d":""}">${n[1]}</button>`).join("")}</div>
+    ${runner?`<button id="runner" style="position:absolute;top:${runner.y}%;left:${runner.x}%;font-size:44px;padding:2px 6px;background:#fff;border:3px solid #e0457b;transition:left .9s linear,top .9s linear">${runner.e}🏃</button>`:""}</div>`}
+  function makeHappy(i){const r=rooms[i];const fast=left>=lastHappy-3;combo=fast?combo+1:1;lastHappy=left;const m=Math.min(combo,3);
+    const c=Math.round((6+Math.round(r.pat/r.max*6))*(r.vip?3:r.rare?2:1))+(m-1)*3;coins+=c;happy++;toast(`${r.e} is happy! +${c} 🪙${m>1?` (combo x${m}!)`:""}`);rooms[i]=null}
+  S.onclick=e=>{if(T.id!=="hotel")return;const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.up){const it=SHOP.find(x=>x[0]===b.dataset.up),cost=it[3][lvl(it[0])];if(cost!=null&&H.coins>=cost){H.coins-=cost;if(it[0]==="rooms")H.rooms++;else H[it[0]]++;saveH();toast(`${it[1]} upgraded! ⭐`);lobby()}return}
+    if(b.id==="openday"){openDay();return}
+    if(!rooms||left<=0)return;
+    if(b.id==="runner"){toast(`Caught ${runner.e}! +5 🪙`);coins+=5;const j=rooms[runner.room]?rooms.findIndex(r=>!r):runner.room;if(j>=0)rooms[j]=runner.pet;runner=null;draw();return}
+    if(b.dataset.n){tool=b.dataset.n;draw();return}
+    if(b.dataset.r){const i=+b.dataset.r,r=rooms[i];if(!r)return;if(!tool){toast("Pick a tool at the bottom first! 👇");return}
+      if(tool==="clean"){if(r.mess){r.mess=false;coins+=2;toast("Sparkly clean! ✨ +2")}else toast(`${r.e}'s room is already clean 🙈`)}
+      else if(r.needs.includes(tool)){r.needs.splice(r.needs.indexOf(tool),1);r.pop=1;if(!r.needs.length&&!r.mess)makeHappy(i);else if(!r.needs.length)toast("Clean the 💩 too! 🧹")}
+      else toast(`${r.e} doesn't need that! 🙈`);
+      rooms.forEach((r,j)=>{if(r&&!r.needs.length&&!r.mess)makeHappy(j)});draw()}};
+  function endDay(){const s=(happy>=goal?1:0)+(grumpy<=1?1:0)+(coins>=goal*18?1:0),bonus=s*20;H.coins+=coins+bonus;const prev=H.day;if(s>=1)H.day++;saveH();
+    over(`🏨 Day ${prev} done! ${"⭐".repeat(s)}${"☆".repeat(3-s)}`,`😊 ${happy} happy · 😿 ${grumpy} grumpy<br>Earned ${coins} 🪙 + ${bonus} star bonus${s?"":"<br>Get at least 1 ⭐ to unlock the next day!"}`,"hotel",coins)}
+  lobby();
+  every(()=>{if(!rooms||left<=0)return;left--;
+    rooms.forEach((r,i)=>{if(!r)return;r.pop=0;r.age++;
+      if(H.feeder&&r.age>=3&&r.needs.includes("food"))r.needs.splice(r.needs.indexOf("food"),1);
+      if(H.toys&&r.age>=4&&r.needs.includes("play"))r.needs.splice(r.needs.indexOf("play"),1);
+      if(H.spa&&r.age>=5&&r.needs.includes("bath"))r.needs.splice(r.needs.indexOf("bath"),1);
+      if(!r.mess&&Math.random()<.05)r.mess=true;
+      r.pat-=r.mess?2:1;
+      if(!r.needs.length&&!r.mess){makeHappy(i);return}
+      if(r.pat<=0){rooms[i]=null;grumpy++;toast(`${r.e} went home grumpy 😿`)}});
+    if(runner){runner.t--;runner.x=Math.max(2,Math.min(80,runner.x+rnd(-30,30)));runner.y=Math.max(5,Math.min(75,runner.y+rnd(-25,25)));if(runner.t<=0){toast(`${runner.e} ran away! 😿`);grumpy++;runner=null}}
+    else if(Math.random()<.04){const full=rooms.map((r,i)=>r?i:-1).filter(i=>i>=0);if(full.length>1){const i=pick(full);runner={room:i,pet:rooms[i],e:rooms[i].e,x:rnd(10,70),y:rnd(10,60),t:5};rooms[i]=null;toast(`${runner.e} is running away! Tap it! 🏃`)}}
+    if(Math.random()<.4)spawn();if(!rooms.some(r=>r))spawn();draw();if(left<=0)endDay()},1000);
 }
 /* ======================= 10 KART RACING ======================= */
 function kart(){
-  const C=canvas();let lane=1,lx=1,obs=[],dist=0,coins=0,lives=3,inv=0,on=false,sp=260,t=0;
-  intro("🏎️ Kart racing","Race down the track!<br>👆 Tap <b>left</b> or <b>right</b> side to change lane (or ← →)<br>🍌 Dodge bananas and 🚙 other karts<br>🪙 Grab coins!",()=>on=true);
+  const C=canvas();let lane=1,lx=1,obs=[],dist=0,coins=0,lives=5,inv=0,on=false,sp=260,t=0;
+  intro("🏎️ Kart racing","Race down the track!<br>👆 Tap <b>left</b> or <b>right</b> side to change lane (or ← →)<br>🍌 Dodge bananas and 🚙 other karts<br>🪙 Grab coins!<br>You have 5 lives 💚",()=>on=true);
   const go=d=>{if(on)lane=Math.max(0,Math.min(2,lane+d))};
   C.cv.addEventListener("pointerdown",e=>{const r=C.cv.getBoundingClientRect();go(e.clientX-r.left<r.width/2?-1:1)});
   T.key=(e,d)=>{if(!d)return;if(e.key==="ArrowLeft"||e.key==="a"){e.preventDefault();go(-1)}if(e.key==="ArrowRight"||e.key==="d"){e.preventDefault();go(1)}};
@@ -321,40 +506,62 @@ function kart(){
 }
 /* ======================= 11 TREASURE DIGGER ======================= */
 function digger(){
-  const COLS=8;let grid,dug,energy,found,total,rows=30;
-  const LOOT=d=>{const r=Math.random();if(r<.04+d*.002)return["💎",50];if(r<.06+d*.001&&d>10)return["👑",120];if(r<.13)return["🪙",8+Math.floor(d/3)];if(r<.17)return["🔋",0];if(r<.2)return["🦴",25];if(r<.21&&d>15)return["🏺",80];return null};
-  function newMap(){grid=[];dug=new Set();for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++){const stone=r>2&&Math.random()<.15+r*.005;grid.push({stone,hits:stone?2:1,loot:r>0?LOOT(r):null})}
-    for(let c=0;c<COLS;c++)dug.add(c);energy=40;found=[];total=0}
-  const canDig=i=>{if(dug.has(i))return false;const r=Math.floor(i/COLS),c=i%COLS;return[i-COLS,i+COLS,c>0?i-1:-1,c<COLS-1?i+1:-1].some(n=>n>=0&&dug.has(n))};
-  function draw(){setScore(`🔋 ${energy} · 💰 ${total}`);
-    S.innerHTML=`<div class="pad"><p style="margin:2px 0;text-align:center">Tap dirt next to a tunnel to dig ⛏️ Deeper = better treasure! Each dig uses 1 🔋</p>
+  const COLS=8,ROWS=100;let grid,dug,energy,found,total,playing=false,deep=0;
+  let U=load("digup",{bank:0,pick:0,bat:0,luck:0,torch:0,wins:0});
+  const UPS=[["pick","⛏️ Strong pickaxe","Breaks rocks faster",[500,1500,4000]],["bat","🔋 Bigger battery","+50 battery at the start",[300,900,2000,4000]],["luck","🍀 Lucky charm","Find more treasure",[600,1800,4000]],["torch","🔦 Torch","See treasure hiding next to your tunnel",[2500]]];
+  const saveU=()=>saveK("digup",U);
+  const hard=r=>r<25?3:r<50?4:r<75?6:8; // deeper rocks are harder
+  const LOOT=d=>{const L=1+U.luck*.35,r=Math.random()/L;if(r<.03+d*.0015)return["💎",50+d];if(r<.045&&d>15)return["👑",120+d*2];if(r<.12)return["🪙",8+Math.floor(d/2)];if(r<.16)return["🔋",0];if(r<.19)return["🦴",25];if(r<.2&&d>25)return["🏺",100+d];return null};
+  function newMap(){grid=[];dug=new Set();for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const stone=r>2&&r<ROWS-1&&Math.random()<Math.min(.65,.18+r*.006);grid.push({stone,hits:stone?hard(r):1,max:stone?hard(r):1,loot:r>0?LOOT(r):null})}
+    for(let c=0;c<COLS;c++)dug.add(c);energy=250+U.bat*50;found=[];total=0;deep=0}
+  const canDig=i=>{if(dug.has(i))return false;const c=i%COLS;return[i-COLS,i+COLS,c>0?i-1:-1,c<COLS-1?i+1:-1].some(n=>n>=0&&dug.has(n))};
+  function shop(){playing=false;setScore(`💰 ${U.bank} · 🏆 ${U.wins} wins`);
+    S.innerHTML=`<div class="pad" style="max-width:480px;margin:0 auto">
+      <div style="background:#fff7d6;border:2px solid #1d2340;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.45"><b>How to play ⛏️</b><br>1️⃣ Tap a square with a <b style="color:#c99a00">yellow border</b> to dig it<br>2️⃣ Dig all the way down to the 🏁 <b>bottom (row ${ROWS})</b> to WIN!<br>3️⃣ Grey rocks 🪨 need lots of taps, and deeper rocks are tougher<br>4️⃣ Each tap uses 1 🔋. Find 🔋 in the dirt for more<br>5️⃣ Treasure you find goes in your bank 💰 to buy upgrades</div>
+      <div style="text-align:center;font-size:22px;font-weight:700;margin:10px 0">💰 Bank: ${U.bank} · 🏆 Wins: ${U.wins}</div>
+      <div class="lbl">🛒 Upgrades</div>
+      ${UPS.map(([k,n,d,c])=>{const lv=U[k],mx=lv>=c.length,cost=c[lv];return `<div style="display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #1d2340;border-radius:12px;padding:6px 10px;margin:6px 0"><div style="flex:1"><b>${n}</b> ${"⭐".repeat(lv)}<br><span style="font-size:13px">${d}</span></div>${mx?`<b>MAX ✅</b>`:`<button data-up="${k}" ${U.bank<cost?"disabled":""}>${cost} 💰</button>`}</div>`}).join("")}
+      <button id="godig" class="big" style="width:100%;margin-top:10px">⛏️ Start digging! (${250+U.bat*50} 🔋)</button></div>`}
+  function draw(){setScore(`🔋 ${energy} · 💰 ${total} · ⬇️ ${deep}/${ROWS-1}`);
+    const torchShow=i=>U.torch&&canDig(i)&&grid[i].loot;
+    S.innerHTML=`<div class="pad"><p style="margin:2px 0 6px;text-align:center;font-size:14px">Tap a <b style="color:#c99a00">yellow</b> square to dig. Reach the 🏁 bottom to win! 🔋 ${energy}</p>
     <div style="display:grid;grid-template-columns:repeat(${COLS},1fr);gap:2px;width:min(96vw,460px);margin:0 auto;background:#5a3a1a;padding:3px;border-radius:10px">${grid.map((g,i)=>{const r=Math.floor(i/COLS);
       if(dug.has(i))return `<div style="aspect-ratio:1;background:${r===0?"#9ed8ff":"#2a1a0a"};display:flex;align-items:center;justify-content:center;font-size:18px">${r===0&&i%COLS===3?"🧑‍🚀":""}</div>`;
-      const near=canDig(i);return `<button data-i="${i}" style="aspect-ratio:1;min-height:0;padding:0;border-width:1px;border-radius:4px;box-shadow:none;background:${g.stone?(g.hits===2?"#8a8a8a":"#b0b0b0"):`hsl(30,${45-r}%,${40-r*.6}%)`};font-size:12px;${near?"outline:2px solid #ffcf3d;outline-offset:-2px":""}">${g.stone?"🪨":""}</button>`}).join("")}</div>
-    ${found.length?`<p style="text-align:center;font-size:22px">${found.join(" ")}</p>`:""}</div>`}
-  S.onclick=e=>{const b=e.target.closest("button");if(!b||T.id!=="digger"||!b.dataset.i)return;const i=+b.dataset.i;if(!canDig(i)||energy<=0)return;
-    energy--;const g=grid[i];g.hits--;if(g.hits<=0){dug.add(i);if(g.loot){const[e,v]=g.loot;found.push(e);if(e==="🔋"){energy+=10;toast("+10 🔋 energy!")}else{total+=v;toast(`Found ${e}! +${v} 💰`)}}}
-    draw();if(energy<=0){const d=Math.max(...[...dug].map(x=>Math.floor(x/COLS)));over("⛏️ Out of energy!",`You dug ${d} rows deep and found treasure worth ${total} 💰`,"digger",total)}};
-  newMap();draw();
+      const near=canDig(i),last=r===ROWS-1;return `<button data-i="${i}" style="aspect-ratio:1;min-height:0;padding:0;border-width:1px;border-radius:4px;box-shadow:none;background:${last?"#ffe27a":g.stone?`hsl(0,0%,${40+g.hits*8}%)`:`hsl(30,${Math.max(15,45-r*.5)}%,${Math.max(14,40-r*.4)}%)`};font-size:13px;${near?"outline:3px solid #ffcf3d;outline-offset:-3px":""}">${last?"🏁":g.stone?"🪨"+(g.hits>1?`<sub style="font-size:9px">${g.hits}</sub>`:""):torchShow(i)?`<span style="opacity:.7">${g.loot[0]}</span>`:""}</button>`}).join("")}</div>
+    ${found.length?`<p style="text-align:center;font-size:20px">${found.slice(-30).join(" ")}</p>`:""}</div>`}
+  function end(win){playing=false;U.bank+=total+(win?500:0);if(win)U.wins++;saveU();
+    over(win?"🏆 YOU WIN! 🏁":"⛏️ Out of battery!",win?`You reached the bottom! Treasure: ${total} 💰 + 500 win bonus 🎉`:`You got ${deep} rows down out of ${ROWS-1}. Treasure saved to bank: ${total} 💰`,"digger",win?total+500:total)}
+  S.onclick=e=>{if(T.id!=="digger")return;const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.up){const u=UPS.find(x=>x[0]===b.dataset.up),cost=u[3][U[u[0]]];if(cost!=null&&U.bank>=cost){U.bank-=cost;U[u[0]]++;saveU();toast(`Upgraded ${u[1]}! ⭐`);shop()}return}
+    if(b.id==="godig"){newMap();playing=true;draw();return}
+    if(!playing||!b.dataset.i)return;const i=+b.dataset.i;if(!canDig(i)||energy<=0)return;
+    energy--;const g=grid[i];g.hits-=g.stone?1+U.pick:1;
+    if(g.hits<=0){dug.add(i);const r=Math.floor(i/COLS);deep=Math.max(deep,r);
+      if(g.loot){const[e,v]=g.loot;found.push(e);if(e==="🔋"){energy+=15;toast("+15 🔋 battery!")}else{total+=v;toast(`Found ${e}! +${v} 💰`)}}
+      if(r===ROWS-1){draw();end(true);return}}
+    const y=scrollY,sy=S.scrollTop;draw();S.scrollTop=sy;scrollTo(0,y);if(energy<=0)end(false)};
+  shop();
 }
 /* ======================= 12 SPACE FARM ======================= */
 function farm(){
   const SEEDS=[["🥕","Carrot",5,10,9],["🌽","Corn",12,25,25],["🍓","Strawberry",30,45,62],["🌵","Alien cactus",60,90,140],["🍄","Glow shroom",120,150,300],["🌸","Star flower",250,300,650]];
   let F=load("farm",{coins:20,plots:[null,null,null,null,null,null],seed:0});
-  const save=()=>saveK("farm",F);
-  function draw(){setScore(`🪙 ${F.coins}`);const now=Date.now();
-    S.innerHTML=`<div class="pad"><p style="margin:2px 0;text-align:center">Pick a seed 👇 then tap an empty plot to plant. Tap ✨ ready plants to harvest! Plants grow even while you're away 🌙</p>
+  const save=()=>{F.seen=Date.now();saveK("farm",F)};
+  const thaw=()=>{const now=Date.now(),gap=now-(F.seen||now);if(gap>8000){const night=gap-awakeMs(now-gap,now);if(night>0)F.plots.forEach(p=>{if(p)p.t+=night})}F.seen=now;saveK("farm",F)}; // games freeze while you're away
+  thaw();
+  function draw(){thaw();setScore(`🪙 ${F.coins}`);const now=Date.now();
+    S.innerHTML=`<div class="pad"><p style="margin:2px 0;text-align:center">Pick a seed 👇 then tap an empty plot to plant. Tap ✨ ready plants to harvest! Plants grow even while you're away 🌙 (tap 😴 Sleep in the menu to freeze them)</p>
     <div class="btnrow">${SEEDS.map((s,i)=>`<button data-s="${i}" class="${F.seed===i?"sel":""}" ${F.coins<s[2]?"style='opacity:.5'":""}>${s[0]} ${s[2]}🪙<br><small>${s[3]}s · sells ${s[4]}</small></button>`).join("")}</div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${F.plots.map((p,i)=>{if(!p)return `<button data-p="${i}" style="aspect-ratio:1;background:#8a5a2b;color:#fff;font-size:14px">🟫<br>Plant here</button>`;
       const s=SEEDS[p.s],pr=Math.min(1,(now-p.t)/(s[3]*1000)),ready=pr>=1;
       return `<button data-p="${i}" style="aspect-ratio:1;background:${ready?"#fff3c4":"#a0703b"};display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:${ready?44:pr>.5?34:26}px;line-height:1">${ready?s[0]+"✨":pr>.5?"🌿":"🌱"}<small style="font-size:12px;color:${ready?"#1d2340":"#fff"}">${ready?"Harvest!":Math.ceil(s[3]*(1-pr))+"s"}</small></button>`}).join("")}</div>
-    <div class="btnrow" style="justify-content:center;margin-top:10px"><button id="buyplot" ${F.coins<F.plots.length*20?"disabled":""}>➕ New plot (${F.plots.length*20}🪙)</button></div></div>`}
+    <div class="btnrow" style="justify-content:center;margin-top:10px">${F.plots.length>=60?`<b>🌾 Your farm is full! (60 plots)</b>`:`<button id="buyplot">➕ New plot (${F.plots.length*20}🪙)</button>`}<span style="align-self:center;font-weight:700">🟫 ${F.plots.length} plots</span></div></div>`}
   S.onclick=e=>{const b=e.target.closest("button");if(!b||T.id!=="farm")return;
     if(b.dataset.s)F.seed=+b.dataset.s;
     if(b.dataset.p){const i=+b.dataset.p,p=F.plots[i];
       if(!p){const s=SEEDS[F.seed];if(F.coins<s[2]){toast("Not enough coins! 🪙");return}F.coins-=s[2];F.plots[i]={s:F.seed,t:Date.now()};toast(`Planted ${s[0]}!`)}
       else{const s=SEEDS[p.s];if(Date.now()-p.t>=s[3]*1000){F.coins+=s[4];F.plots[i]=null;toast(`Sold ${s[0]} for ${s[4]} 🪙!`)}else toast(`${s[0]} isn't ready yet ⏳`)}}
-    if(b.id==="buyplot"){const c=F.plots.length*20;if(F.coins>=c&&F.plots.length<12){F.coins-=c;F.plots.push(null);toast("New plot! 🟫")}}
+    if(b.id==="buyplot"){const c=F.plots.length*20;if(F.plots.length>=60){toast("Your farm is full! 60 plots 🌾")}else if(F.coins>=c){F.coins-=c;F.plots.push(null);toast("New plot! 🟫 Scroll down to see it 👇");save();draw();const sc=S.scrollHeight;S.scrollTo({top:sc,behavior:"smooth"});scrollTo({top:document.body.scrollHeight,behavior:"smooth"});return}else toast(`You need ${c-F.coins} more coins 🪙`)}
     save();draw()};
   draw();every(draw,1000);
 }
@@ -373,7 +580,21 @@ function open(id){stop();S.onclick=null;S.innerHTML="";const g=GAMES.find(x=>x[0
 $("grid").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)open(b.dataset.g)});
 $("back").addEventListener("click",menu);
 document.addEventListener("visibilitychange",()=>{});
-menu();
+/* ===== SLEEP BUTTON: freeze every game ===== */
+const SLEEPK="arc_sleepAt";
+const sleepAt=()=>{try{return +localStorage.getItem(SLEEPK)||0}catch(e){return 0}};
+function showSleep(){const at=sleepAt();$("sleepOv").style.display=at?"flex":"none";if(at){const m=Math.floor((Date.now()-at)/60000);$("sleepFor").textContent=m<1?"Sleeping since just now 💤":m<60?`Sleeping for ${m} minutes 💤`:`Sleeping for ${Math.floor(m/60)} hours ${m%60} minutes 💤`}}
+function goSleep(){menu();try{localStorage.setItem(SLEEPK,Date.now())}catch(e){}showSleep()}
+function wakeUp(){const at=sleepAt();if(!at)return;const gap=Math.max(0,Date.now()-at);
+  const shift=(k,fn)=>{try{const v=JSON.parse(localStorage.getItem(k));if(v&&typeof v==="object"){fn(v);localStorage.setItem(k,JSON.stringify(v))}}catch(e){}};
+  shift("arc_fish",F=>{if(F.t)F.t+=gap});
+  shift("arc_farm",F=>{(F.plots||[]).forEach(p=>{if(p&&p.t)p.t+=gap});if(F.seen)F.seen+=gap});
+  shift("vpet",st=>{if(st.egg)st.egg+=gap;if(st.born)st.born+=gap;if(st.piggy&&st.piggy.t)st.piggy.t+=gap;if(st.seen)st.seen+=gap});
+  shift("tycoon",G=>{if(G.seen)G.seen+=gap});
+  try{localStorage.removeItem(SLEEPK)}catch(e){}showSleep();const d=document.createElement("div");d.className="toast";d.textContent="☀️ Good morning! Your games are awake!";document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+$("sleepBtn").addEventListener("click",goSleep);$("wakeBtn").addEventListener("click",wakeUp);
+setInterval(()=>{if(sleepAt())showSleep()},30000);
+menu();showSleep();
 }
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>

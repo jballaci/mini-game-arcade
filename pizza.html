@@ -34,9 +34,10 @@ main{max-width:620px;margin:0 auto;padding:8px 10px}
   <span class="pill" id="coins">🪙 0</span>
   <span class="pill" id="time">⏱ 90</span>
   <div id="goal"><div id="goalbar"></div><span id="goaltxt"></span></div>
+  <div id="combo"></div>
 </header>
 <style>
-#counter{background:linear-gradient(#bfe8ff,#e9f6ff 70%,#c98a5a 70%);border:4px solid var(--dark);border-radius:20px;min-height:170px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 8px 8px;position:relative}
+#counter{background:linear-gradient(var(--wall,#bfe8ff),var(--wall2,#e9f6ff) 70%,#c98a5a 70%);border:4px solid var(--dark);border-radius:20px;min-height:170px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 8px 8px;position:relative}
 .cust{display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;padding:0;min-height:0;animation:walkin .5s ease-out}
 .cust:active{transform:none;box-shadow:none}
 @keyframes walkin{from{transform:translateX(80px);opacity:0}}
@@ -51,8 +52,23 @@ main{max-width:620px;margin:0 auto;padding:8px 10px}
 @keyframes leave{to{transform:translateX(-120px);opacity:0}}
 .empty{display:flex;align-items:flex-end;justify-content:center;font-size:13px;opacity:.5;padding-bottom:20px}
 .hint{text-align:center;font-size:14px;margin:6px 0 0;min-height:20px;font-weight:700}
+#decor{display:flex;justify-content:space-around;align-items:flex-end;font-size:26px;min-height:0;margin:2px 4px -4px;position:relative;z-index:1}
+#decor:empty{display:none}
+#neon{font-weight:800;font-size:15px;color:#fff;background:#1d2340;border-radius:10px;padding:0 8px;text-shadow:0 0 6px #ff4fd8,0 0 12px #ff4fd8;animation:neon 1.6s infinite}
+@keyframes neon{50%{text-shadow:0 0 2px #ff4fd8}}
+.cust.phone .face{font-size:52px;display:flex;align-items:center;justify-content:center}
+.cust.phone .bubble{background:#e6f4ff;border-color:#3d7bd1}
+#doughTip{position:absolute;inset:auto 0 -4px 0;text-align:center;font-size:12px;font-weight:800;pointer-events:none}
+#board{touch-action:none;cursor:grab}
+#pizza{transition:transform .08s linear}
+#delS canvas{width:min(94vw,420px);height:min(70vh,560px);border:4px solid var(--dark);border-radius:20px;background:#1d2340;touch-action:none;display:block}
+#delS .card{padding:12px;gap:6px}
+.decoRow{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--dark);border-radius:14px;padding:4px 10px;width:100%;text-align:left}
+.decoRow div{flex:1;font-size:14px}
+.wallBtn{width:44px;height:40px;min-height:0;border-radius:12px;padding:0}
 </style>
 <main>
+  <div id="decor"></div>
   <section id="counter" aria-label="Customers"></section>
   <p class="hint" id="msg">Tap ▶ to open the shop!</p>
 <style>
@@ -72,7 +88,7 @@ main{max-width:620px;margin:0 auto;padding:8px 10px}
 #bake{background:#ff9a3d;font-size:16px}#bin{background:#fff;font-size:14px}
 </style>
   <section id="kitchen">
-    <div><div id="board"><div id="pizza"></div></div><div id="oven"><div id="ovenbar"></div><span id="oventxt">Oven</span></div></div>
+    <div><div id="board"><div id="pizza"></div><div id="doughTip"></div></div><div id="oven"><div class="zone"></div><div class="burn"></div><div id="ovenbar"></div><span id="oventxt">Oven</span></div></div>
     <div>
       <div class="tops" id="tops"></div>
       <div class="acts"><button id="bake">🔥 Bake</button><button id="bin">🗑️ Bin it</button></div>
@@ -89,11 +105,22 @@ main{max-width:620px;margin:0 auto;padding:8px 10px}
 .big{background:var(--acc);font-size:22px;padding:0 30px;min-height:58px}
 .float{position:fixed;font-weight:700;font-size:24px;pointer-events:none;animation:fl 1s ease-out forwards;z-index:40;text-shadow:0 2px 0 #fff}
 @keyframes fl{to{transform:translateY(-70px);opacity:0}}
+#oven .zone{position:absolute;top:0;bottom:0;left:58.8%;width:14.7%;background:#7be07b88;border-left:2px dashed #1d7a2a;border-right:2px dashed #1d7a2a}
+#oven .burn{position:absolute;top:0;bottom:0;left:94%;right:0;background:#ff5a5a88}
+#ovenbar{position:relative;z-index:1;opacity:.85}
+.cust.vip .bubble{background:#fff3c4;border-color:#c99a00}
+#combo{flex-basis:100%;text-align:center;font-weight:700;color:#e0457b;min-height:0}
+body.rush header{background:repeating-linear-gradient(90deg,#ff3d3d 0 30px,#ffcf3d 30px 60px)}
+.shopRow{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--dark);border-radius:14px;padding:6px 10px;width:100%;text-align:left}
+.shopRow div{flex:1;font-size:14px}
+#counter.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 </style>
 <div class="screen" id="startS"><div class="card"><h2>🍕 Pizza shop rush!</h2><p>Hungry aliens are coming to your pizza shop! 👽</p>
-<p style="font-size:15px;text-align:left">1️⃣ Look at what the customer wants 💭<br>2️⃣ Tap 🍅 sauce, 🧀 cheese and the toppings<br>3️⃣ Tap 🔥 <b>Bake</b><br>4️⃣ Tap the <b>customer</b> to give them the pizza!<br>⚡ Be quick for bigger tips!</p>
-<button class="big" id="startB">▶ Open the shop</button><p id="bestT" style="font-size:14px"></p></div></div>
+<p style="font-size:15px;text-align:left">1️⃣ Look at what the customer wants 💭<br>🌀 <b>Swipe round and round</b> on the dough to stretch it<br>2️⃣ Tap 🍅 sauce, 🧀 cheese and the toppings<br>3️⃣ Tap 🔥 <b>Bake</b>, then tap <b>Take out</b> when the bar is in the <b style="color:#1d7a2a">green zone</b> for a ✨ perfect pizza. Too late and it BURNS! 🔥<br>4️⃣ Tap the <b>customer</b> to give them the pizza!<br>📞 Phone orders: bake it, tap the phone, then ride your 🛵 scooter to deliver it!<br>🔥 Serve in a row for a <b>combo</b> · 👑 VIPs pay double · 🚨 Rush hour pays more!<br>🛒 Spend coins on upgrades between days</p>
+<button class="big" id="startB">▶ Open the shop</button><button id="decoB" style="background:#ffd0e6;padding:0 16px">🏪 Decorate my shop</button><p id="bestT" style="font-size:14px"></p></div></div>
 <div class="screen" id="endS" hidden><div class="card" id="endC"></div></div>
+<div class="screen" id="decS" hidden><div class="card" id="decC" style="max-height:92vh;overflow:auto"></div></div>
+<div class="screen" id="delS" hidden><div class="card"><b id="delT">🛵 Deliver the pizza!</b><canvas id="delCv"></canvas><small>👈 Tap left or right (or ← →) to steer · dodge ☄️🕳️🚧 · grab 🪙</small></div></div>
 
 <script>
 {
@@ -105,9 +132,35 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 let best={day:0,coins:0};try{best=JSON.parse(localStorage.getItem("pizzaBest"))||best}catch(e){}
 $("bestT").textContent=best.day?`🏆 Best: Day ${best.day}`:"";
 let G=null,tickT=null;
-function newDay(day,coins){G={day,coins,dayCoins:0,left:90,goal:50+day*30,cust:[],pizza:new Set(),baked:false,baking:0,spawn:2,id:0,running:true};renderTops();renderPizza();hud();msg(`Day ${day}! Earn ${G.goal} coins 🎯`)}
+let SV={day:1,coins:0,ups:{seat:0,oven:0,tips:0,music:0},decor:{wall:"sky",own:[]}};try{SV=Object.assign(SV,JSON.parse(localStorage.getItem("pizzaSave"))||{})}catch(e){}
+const saveSV=()=>{try{localStorage.setItem("pizzaSave",JSON.stringify(SV))}catch(e){}};
+const UPS=[["seat","🪑 Extra seat","4 customers at the counter",[400]],["oven","⚡ Turbo oven","Pizzas bake faster",[300,700]],["tips","🫙 Tip jar","+30% tips every level",[250,600,1200]],["music","🎵 Space music","Customers wait longer",[350,800]]];
+SV.decor=SV.decor||{wall:"sky",own:[]};
+const WALLS={sky:["#bfe8ff","#e9f6ff",0],pink:["#ffc4e1","#ffe8f3",40],purple:["#d9b8ff","#f0e6ff",40],mint:["#b8f0d8","#e6fff4",40],night:["#2b2f6b","#6b6fb8",80],rainbow:["#ffb3b3","#b3e0ff",150]};
+const DECO=[["plant","🪴","Space plant",30],["balloons","🎈","Balloons",40],["chairs","🪑","Comfy chairs",60],["cat","🐱","Shop cat",80],["neon","💡","Neon PIZZA sign",100],["painting","🖼️","Alien painting",70],["disco","🪩","Disco ball",150],["robot","🤖","Robot helper",200],["trophy","🏆","Golden trophy",300]];
+const decoBonus=()=>SV.decor.own.filter(k=>!k.startsWith("wall_")).length*.04; // each decoration: customers wait 4% longer
+function applyDecor(){const w=WALLS[SV.decor.wall]||WALLS.sky;document.documentElement.style.setProperty("--wall",w[0]);document.documentElement.style.setProperty("--wall2",w[1]);
+  $("decor").innerHTML=SV.decor.own.filter(k=>!k.startsWith("wall_")).map(k=>k==="neon"?`<span id="neon">🍕 PIZZA</span>`:`<span>${DECO.find(d=>d[0]===k)[1]}</span>`).join("")}
+function decoHTML(back){const coins=wallet();return `<h2>🏪 Decorate my shop</h2><p>🪙 ${coins} · Each decoration makes customers wait a bit longer 😊</p>
+  <div class="lbl" style="font-weight:700">🎨 Wall colour</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${Object.entries(WALLS).map(([k,w])=>{const own=k==="sky"||SV.decor.own.includes("wall_"+k);return `<button class="wallBtn" data-wall="${k}" style="background:linear-gradient(${w[0]},${w[1]});${SV.decor.wall===k?"outline:4px solid #ffcf3d":""}">${own?"":"🔒"}</button>`}).join("")}</div>
+  <small>${Object.entries(WALLS).filter(([k,w])=>w[2]&&!SV.decor.own.includes("wall_"+k)).map(([k,w])=>`${k} ${w[2]}🪙`).join(" · ")}</small>
+  ${DECO.map(([k,e,n,c])=>{const own=SV.decor.own.includes(k);return `<div class="decoRow"><span style="font-size:28px">${e}</span><div><b>${n}</b></div>${own?"<b>✅ Got it</b>":`<button data-deco="${k}" ${coins<c?"disabled":""}>${c} 🪙</button>`}</div>`}).join("")}
+  <button class="big" id="decDone">${back}</button>`}
+const wallet=()=>$("startS").hidden?G.coins:SV.coins;
+function spendCoins(c){if($("startS").hidden){G.coins-=c;SV.coins=G.coins}else SV.coins-=c;saveSV()}
+function openDecor(back,after){$("decS").hidden=false;$("decC").innerHTML=decoHTML(back);
+  $("decC").onclick=e=>{const b=e.target.closest("button");if(!b)return;const coins=wallet();
+    if(b.dataset.wall){const k=b.dataset.wall,w=WALLS[k],own=k==="sky"||SV.decor.own.includes("wall_"+k);if(!own){if(coins<w[2])return;spendCoins(w[2]);SV.decor.own.push("wall_"+k)}SV.decor.wall=k}
+    if(b.dataset.deco){const d=DECO.find(x=>x[0]===b.dataset.deco);if(coins<d[3])return;spendCoins(d[3]);SV.decor.own.push(d[0])}
+    if(b.id==="decDone"){$("decS").hidden=true;if(after)after();return}
+    saveSV();applyDecor();$("decC").innerHTML=decoHTML(back)}}
+const seats=()=>3+SV.ups.seat,bakeT=()=>2/(1+SV.ups.oven*.4);
+if(SV.day>1)$("startB").textContent=`▶ Continue Day ${SV.day}`;
+applyDecor();
+$("decoB").addEventListener("click",()=>openDecor("✅ Done",null));
+function newDay(day,coins){G={day,coins,dayCoins:0,left:90,goal:50+day*30,cust:[],pizza:new Set(),baked:false,baking:0,ov:-1,burnt:false,perfect:false,combo:0,rush:false,dough:0,spin:0,paused:false,spawn:2,id:0,running:true};$("counter").classList.toggle("four",seats()>3);renderTops();renderPizza();hud();msg(`Day ${day}! Earn ${G.goal} coins 🎯`)}
 const msg=t=>$("msg").textContent=t;
-function hud(){$("day").textContent=`Day ${G.day}`;$("coins").textContent=`🪙 ${G.coins}`;$("time").textContent=`⏱ ${Math.ceil(G.left)}`;$("goalbar").style.width=Math.min(100,G.dayCoins/G.goal*100)+"%";$("goaltxt").textContent=`🎯 ${G.dayCoins} / ${G.goal} today`}
+function hud(){$("combo").textContent=G.combo>1?`🔥 Combo x${Math.min(G.combo,4)}!`:"";$("day").textContent=`Day ${G.day}`;$("coins").textContent=`🪙 ${G.coins}`;$("time").textContent=`⏱ ${Math.ceil(G.left)}`;$("goalbar").style.width=Math.min(100,G.dayCoins/G.goal*100)+"%";$("goaltxt").textContent=`🎯 ${G.dayCoins} / ${G.goal} today`}
 const unlocked=()=>EXTRA.filter(t=>t[3]<=G.day);
 function makeOrder(){const n=Math.min(1+Math.floor(Math.random()*Math.min(3,G.day)),3),pool=[...unlocked()].sort(()=>Math.random()-.5);return ["sauce","cheese",...pool.slice(0,n).map(t=>t[0])]}
 function alienSvg(c,eyes,mood){const E=eyes===1?[[50,46,11]]:eyes===2?[[38,48,8],[62,48,8]]:[[34,52,7],[50,40,8],[66,52,7]];
@@ -115,60 +168,101 @@ function alienSvg(c,eyes,mood){const E=eyes===1?[[50,46,11]]:eyes===2?[[38,48,8]
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M40 22 32 6M60 22 68 6" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="6" r="5" fill="#ffcf3d" stroke="#1d2340" stroke-width="3"/><circle cx="68" cy="6" r="5" fill="#ffcf3d" stroke="#1d2340" stroke-width="3"/><ellipse cx="50" cy="58" rx="36" ry="38" fill="${c}" stroke="#1d2340" stroke-width="4"/>${E.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1d2340" stroke-width="2"/><circle cx="${x}" cy="${y+1}" r="${r*.55}" fill="#1d2340"/>`).join("")}<path d="${mouth}" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/>${mood==="cross"?'<path d="M26 32l14 6M74 32l-14 6" stroke="#1d2340" stroke-width="4" stroke-linecap="round"/>':""}</svg>`}
 let custKey="";
 function renderCust(){
-  const key=[0,1,2].map(i=>G.cust[i]?G.cust[i].id:"-").join(",");
+  const SE=[...Array(seats()).keys()];const key=SE.map(i=>G.cust[i]?G.cust[i].id:"-").join(",");
   if(key!==custKey){custKey=key;
-    $("counter").innerHTML=[0,1,2].map(i=>{const c=G.cust[i];if(!c)return `<div class="empty">🚪</div>`;
-      return `<button class="cust" data-id="${c.id}" aria-label="Serve this customer"><div class="bubble">${c.order.map(o=>TOPS.find(t=>t[0]===o)[1]).join("")}</div><span class="face">${alienSvg(c.col,c.eyes,"ok")}</span><div class="pat"><div></div></div></button>`}).join("");}
+    $("counter").innerHTML=SE.map(i=>{const c=G.cust[i];if(!c)return `<div class="empty">🚪</div>`;
+      return `<button class="cust${c.vip?" vip":""}${c.phone?" phone":""}" data-id="${c.id}" aria-label="Serve this customer"><div class="bubble">${c.vip?"👑":""}${c.phone?"🛵":""}${c.order.map(o=>TOPS.find(t=>t[0]===o)[1]).join("")}</div><span class="face">${c.phone?"📞":alienSvg(c.col,c.eyes,"ok")}</span><div class="pat"><div></div></div></button>`}).join("");}
   G.cust.forEach(c=>{const el=$("counter").querySelector(`[data-id="${c.id}"]`);if(!el)return;const p=Math.max(0,c.pat/c.max),mood=p<.3?"cross":"ok";
     const bar=el.querySelector(".pat div");bar.style.width=(p*100)+"%";bar.style.background=p>.6?"#7be07b":p>.3?"#ffcf3d":"#ff5a5a";
-    if(el.dataset.mood!==mood){el.dataset.mood=mood;el.querySelector(".face").innerHTML=alienSvg(c.col,c.eyes,mood)}});
+    if(!c.phone&&el.dataset.mood!==mood){el.dataset.mood=mood;el.querySelector(".face").innerHTML=alienSvg(c.col,c.eyes,mood)}});
 }
 function renderTops(){$("tops").innerHTML=TOPS.map(t=>{const lock=G&&t[3]>G.day;return `<button data-t="${t[0]}" class="${G&&G.pizza.has(t[0])?"on":""} ${lock?"locked":""}" ${lock?"disabled":""}><span>${lock?"🔒":t[1]}</span>${lock?"Day "+t[3]:t[2]}</button>`}).join("")}
 const SPOTS=[[50,30],[30,45],[70,45],[38,68],[62,68],[50,52]];
 function renderPizza(){
   const p=G.pizza,b=G.baked;
-  let h=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${b?"#e0a050":"#f3d29a"}" stroke="#2a1a10" stroke-width="3"/><circle cx="50" cy="50" r="40" fill="${b?"#e8b870":"#f7deb0"}"/>`;
+  if(G.dough<1&&!b&&G.ov<0&&!G.burnt){const r=16+G.dough*32;$("pizza").innerHTML=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="${52}" rx="${r}" ry="${r*.92}" fill="#f7deb0" stroke="#2a1a10" stroke-width="3"/><path d="M${50-r*.5} 46q${r*.5} -${r*.3} ${r} 0" stroke="#e8c690" stroke-width="3" fill="none"/></svg>`;
+    $("pizza").style.transform=`rotate(${G.spin}deg)`;$("doughTip").textContent=G.dough>0?`🌀 Keep spinning! ${Math.floor(G.dough*100)}%`:"🌀 Swipe round and round to stretch the dough!";$("bake").disabled=true;$("bake").textContent="🔥 Bake";
+    $("oventxt").textContent="Oven";$("ovenbar").style.width="0";return}
+  $("doughTip").textContent="";
+  const bu=G.burnt;let h=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${bu?"#3a2418":b?"#e0a050":"#f3d29a"}" stroke="#2a1a10" stroke-width="3"/><circle cx="50" cy="50" r="40" fill="${b?"#e8b870":"#f7deb0"}"/>`;
   if(p.has("sauce"))h+=`<circle cx="50" cy="50" r="38" fill="${b?"#c8301c":"#e8412c"}"/>`;
   if(p.has("cheese"))h+=`<path d="M50 14 C70 14 86 30 84 48 C88 62 74 86 52 84 C30 88 14 70 16 52 C12 34 30 14 50 14z" fill="${b?"#ffc93d":"#ffe58a"}" opacity=".95"/>`;
   let k=0;[...p].filter(x=>x!=="sauce"&&x!=="cheese").forEach(t=>{const e=TOPS.find(q=>q[0]===t)[1];for(let i=0;i<3;i++){const s=SPOTS[(k*3+i*2)%SPOTS.length];h+=`<text x="${s[0]+(i-1)*4}" y="${s[1]+(k%2)*4}" font-size="13" text-anchor="middle" dominant-baseline="middle">${e}</text>`}k++});
-  if(b)h+=`<text x="88" y="14" font-size="16">✨</text>`;
+  if(bu)h+=`<circle cx="50" cy="50" r="40" fill="#1d120c" opacity=".6"/><text x="50" y="54" font-size="26" text-anchor="middle">💨🔥</text>`;else if(b&&G.perfect)h+=`<text x="88" y="14" font-size="16">✨</text>`;
   $("pizza").innerHTML=h+"</svg>";
-  $("bake").disabled=!p.size||b||G.baking>0;
-  $("oventxt").textContent=G.baking>0?"Baking... 🔥":b?"Ready to serve! 🍕":"Oven";$("ovenbar").style.width=b?"100%":G.baking>0?(100-G.baking/2*100)+"%":"0";
+  const inOven=G.ov>=0;$("bake").disabled=inOven?false:(!p.size||b);$("bake").textContent=inOven?"🧤 Take out!":"🔥 Bake";
+  $("oventxt").textContent=G.burnt?"BURNT! 🔥 Bin it 🗑️":inOven?(G.ov<1?"Baking... wait for green":G.ov<1.25?"✨ TAKE IT OUT NOW!":"Hurry! It's burning! 🔥"):b?(G.perfect?"✨ Perfect! Serve it!":"Ready to serve! 🍕"):"Oven";
+  $("ovenbar").style.width=inOven?Math.min(100,G.ov/1.7*100)+"%":b||G.burnt?"100%":"0";$("ovenbar").style.background=G.burnt?"#3a2418":"";
 }
 function floatAt(el,t,col){const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="float";f.textContent=t;f.style.left=(r.left+r.width/2-30)+"px";f.style.top=(r.top)+"px";f.style.color=col||"#1d7a2a";document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
-$("tops").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!G||!G.running)return;if(G.baked||G.baking>0){msg("This pizza is already baked! Serve it or bin it 🗑️");return}
+{let last=null;const bd=$("board");
+  bd.addEventListener("pointerdown",e=>{last=[e.clientX,e.clientY];try{bd.setPointerCapture(e.pointerId)}catch(_){}});
+  bd.addEventListener("pointerup",()=>last=null);bd.addEventListener("pointercancel",()=>last=null);
+  bd.addEventListener("pointermove",e=>{if(!last||!G||!G.running||G.paused||G.dough>=1)return;const d=Math.hypot(e.clientX-last[0],e.clientY-last[1]);last=[e.clientX,e.clientY];
+    G.dough=Math.min(1,G.dough+d/550);G.spin=(G.spin+d*1.2)%360;if(G.dough>=1){$("pizza").style.transform="";msg("✨ Dough ready! Now add 🍅 sauce and 🧀 cheese");floatAt(bd,"🌀 Stretched!")}renderPizza()})}
+$("tops").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!G||!G.running)return;if(G.dough<1){msg("🌀 Spin the dough first! Swipe round and round on it");return}if(G.baked||G.ov>=0||G.burnt){msg(G.ov>=0?"It's in the oven! 🔥":"This pizza is already baked! Serve it or bin it 🗑️");return}
   const t=b.dataset.t;if(G.pizza.has(t))G.pizza.delete(t);else G.pizza.add(t);renderTops();renderPizza()});
-$("bake").addEventListener("click",()=>{if(!G||!G.running||!G.pizza.size||G.baked||G.baking>0)return;G.baking=2;renderPizza();msg("Into the oven! 🔥")});
-$("bin").addEventListener("click",()=>{if(!G||!G.running)return;G.pizza=new Set();G.baked=false;G.baking=0;renderTops();renderPizza();msg("Binned! Start a new pizza 🍕")});
+$("bake").addEventListener("click",()=>{if(!G||!G.running)return;
+  if(G.ov>=0){if(G.ov<1){msg("Not ready yet! Wait for the green zone 🟩");return}G.perfect=G.ov<=1.25;G.ov=-1;G.baked=true;msg(G.perfect?"✨ PERFECT bake! Extra tip! Tap the customer":"Ready! Tap the customer 🍕");renderPizza();return}
+  if(!G.pizza.size||G.baked||G.burnt)return;G.ov=0;renderPizza();msg("Into the oven! 🔥 Take it out in the green zone!")});
+$("bin").addEventListener("click",()=>{if(!G||!G.running)return;G.pizza=new Set();G.baked=false;G.baking=0;G.ov=-1;G.burnt=false;G.perfect=false;G.dough=0;renderTops();renderPizza();msg("Binned! Start a new pizza 🍕")});
 $("counter").addEventListener("click",e=>{const b=e.target.closest(".cust");if(!b||!G||!G.running)return;const c=G.cust.find(x=>x.id==b.dataset.id);if(!c)return;
   if(!G.pizza.size){msg("Make a pizza first! 🍕");return}
-  if(!G.baked){msg(G.baking>0?"Wait, it's still baking! 🔥":"Bake it first! 🔥");return}
+  if(G.burnt){msg("Nobody wants a burnt pizza! 🔥 Bin it 🗑️");return}
+  if(!G.baked){msg(G.ov>=0?"Take it out of the oven first! 🧤":"Bake it first! 🔥");return}
   const want=new Set(c.order),ok=want.size===G.pizza.size&&[...want].every(x=>G.pizza.has(x));
-  if(ok){const base=8+c.order.length*3,tip=Math.round(c.pat/c.max*10),tot=base+tip;G.coins+=tot;G.dayCoins+=tot;floatAt(b,`+${tot} 🪙`);b.classList.add("happy");msg(pick(["Yum! Perfect pizza! 😋","Delicious! 🤩","Best pizza in space! 🚀","Blip blop, thank you! 💚"])+(tip>=7?" Big tip! ⚡":""));
-    G.pizza=new Set();G.baked=false;setTimeout(()=>{G.cust=G.cust.filter(x=>x!==c);renderCust()},600);}
-  else{c.pat=Math.max(1,c.pat-6);floatAt(b,"That's not my pizza! 😠","#c8301c");msg("Oops, wrong pizza! Check their order 💭 and bin it 🗑️")}
+  if(ok&&c.phone){const pizzaPay=8+c.order.length*3;G.pizza=new Set();G.baked=false;G.dough=0;const perf=G.perfect;G.perfect=false;G.cust=G.cust.filter(x=>x!==c);custKey="";renderCust();renderTops();renderPizza();delivery(pizzaPay,perf);return}
+  if(ok){G.combo++;const m=Math.min(G.combo,4),base=8+c.order.length*3,tip=Math.round(c.pat/c.max*10*(1+SV.ups.tips*.3))+(G.perfect?5:0),tot=Math.round((base+tip)*(c.vip?2:1)*(G.rush?1.5:1))+(m-1)*4;G.coins+=tot;G.dayCoins+=tot;floatAt(b,`+${tot} 🪙`);b.classList.add("happy");msg(pick(["Yum! Perfect pizza! 😋","Delicious! 🤩","Best pizza in space! 🚀","Blip blop, thank you! 💚"])+(tip>=7?" Big tip! ⚡":""));
+    G.pizza=new Set();G.baked=false;G.perfect=false;G.dough=0;setTimeout(()=>{G.cust=G.cust.filter(x=>x!==c);renderCust()},600);}
+  else{G.combo=0;c.pat=Math.max(1,c.pat-6);floatAt(b,"That's not my pizza! 😠","#c8301c");msg("Oops, wrong pizza! Check their order 💭 and bin it 🗑️")}
   renderTops();renderPizza();hud();
 });
 function tick(){
-  if(!G||!G.running)return;const dt=.25;
-  G.left-=dt;if(G.baking>0){G.baking-=dt;if(G.baking<=0){G.baking=0;G.baked=true;msg("Ding! 🔔 Pizza ready, tap the customer!")}renderPizza()}
+  if(!G||!G.running||G.paused)return;const dt=.25;
+  G.left-=dt;if(G.ov>=0){G.ov+=dt/bakeT();if(G.ov>=1.7){G.ov=-1;G.burnt=true;G.combo=0;msg("Oh no! It BURNT! 🔥 Bin it and try again 🗑️")}renderPizza()}
+  const rushNow=G.left<=50&&G.left>35;if(rushNow!==G.rush){G.rush=rushNow;document.body.classList.toggle("rush",rushNow);msg(rushNow?"🚨 RUSH HOUR! Lots of customers, pay ×1.5!":"Rush hour is over, phew! 😅")}
   G.cust.forEach(c=>c.pat-=dt);
-  const gone=G.cust.filter(c=>c.pat<=0);if(gone.length){G.cust=G.cust.filter(c=>c.pat>0);msg("A customer got grumpy and left 😠 Be quicker!")}
-  G.spawn-=dt;if(G.spawn<=0&&G.cust.length<3&&G.left>8){const max=Math.max(22,45-G.day*3);G.cust.push({id:++G.id,order:makeOrder(),pat:max,max,col:pick(COLS),eyes:1+Math.floor(Math.random()*3)});G.spawn=Math.max(5,11-G.day)*(0.7+Math.random()*.6)}
+  const gone=G.cust.filter(c=>c.pat<=0);if(gone.length){G.combo=0;G.cust=G.cust.filter(c=>c.pat>0);msg("A customer got grumpy and left 😠 Be quicker!")}
+  G.spawn-=dt;if(G.spawn<=0&&G.cust.length<seats()&&G.left>8){const phone=!G.cust.some(c=>c.phone)&&Math.random()<.22,vip=!phone&&Math.random()<.12,max=Math.max(22,45-G.day*3)*(1+SV.ups.music*.25+decoBonus())*(vip?.75:1)*(phone?1.6:1);G.cust.push({id:++G.id,vip,phone,order:makeOrder(),pat:max,max,col:vip?"#ffd34d":pick(COLS),eyes:1+Math.floor(Math.random()*3)});G.spawn=Math.max(5,11-G.day)*(0.7+Math.random()*.6)*(G.rush?.45:1)}
   if(G.cust.length===0&&G.spawn>2)G.spawn=2;
   renderCust();hud();
   if(G.left<=0)endDay();
 }
-function endDay(){G.running=false;clearInterval(tickT);const win=G.dayCoins>=G.goal;
+function shopHTML(){return `<div class="lbl" style="font-weight:700">🛒 Upgrades (🪙 ${G.coins})</div>`+UPS.map(([k,n,d,c])=>{const lv=SV.ups[k]||0,mx=lv>=c.length;return `<div class="shopRow"><div><b>${n}</b> ${"⭐".repeat(lv)}<br>${d}</div>${mx?"<b>MAX ✅</b>":`<button data-up="${k}" ${G.coins<c[lv]?"disabled":""}>${c[lv]} 🪙</button>`}</div>`}).join("")}
+function delivery(base,perf){G.paused=true;$("delS").hidden=false;const cv=$("delCv"),cx=cv.getContext("2d");const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const W=r.width,H=r.height,L=3,lw=W/L;let lane=1,lx=1,heat=100,coins=0,t=0,dur=14,obs=[],done=false,inv=0,raf;
+  const em=(e,x,y,sz)=>{cx.font=`${sz}px serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(e,x,y)};
+  const steer=d=>{lane=Math.max(0,Math.min(L-1,lane+d))};
+  cv.onpointerdown=e=>{const b=cv.getBoundingClientRect();steer(e.clientX-b.left<b.width/2?-1:1)};
+  const key=e=>{if(e.key==="ArrowLeft"){e.preventDefault();steer(-1)}if(e.key==="ArrowRight"){e.preventDefault();steer(1)}};document.addEventListener("keydown",key);
+  let last=performance.now();
+  function finish(){done=true;cancelAnimationFrame(raf);document.removeEventListener("keydown",key);
+    const pay=Math.round(base*(.4+heat/100*.8)*(1+SV.ups.tips*.3))+coins+(perf?5:0)+10;
+    setTimeout(()=>{$("delS").hidden=true;G.paused=false;G.coins+=pay;G.dayCoins+=pay;G.combo++;msg(heat>60?`🛵 Delivered HOT! 🔥 +${pay} coins (${coins} 🪙 from the road)`:`🛵 Delivered... a bit cold 🥶 +${pay} coins`);hud()},900)}
+  function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;inv=Math.max(0,inv-dt);lx+=(lane-lx)*Math.min(1,dt*12);heat=Math.max(0,heat-dt*1.5);
+    const sp=260+t*12;
+    if(t<dur-1.5&&Math.random()<dt*2.2){const k=Math.random();obs.push({l:Math.floor(Math.random()*L),y:-30,k:k<.35?"🪙":k<.6?"☄️":k<.8?"🕳️":"🚧"})}
+    const py=H-70;obs.forEach(o=>{o.y+=sp*dt;if(!o.hit&&Math.abs(o.y-py)<30&&Math.abs(o.l-lx)<.45){o.hit=1;if(o.k==="🪙"){coins+=2}else if(inv<=0){heat=Math.max(0,heat-22);inv=1}}});obs=obs.filter(o=>o.y<H+40&&!(o.hit&&o.k==="🪙"));
+    cx.fillStyle="#2b2f6b";cx.fillRect(0,0,W,H);cx.fillStyle="#fff";for(let i=0;i<30;i++)cx.fillRect((i*73)%W,((i*131)+t*40)%H,2,2);
+    cx.fillStyle="#555b80";cx.fillRect(W*.04,0,W*.92,H);cx.fillStyle="#ffcf3d";const off=(t*sp)%50;for(let i=1;i<L;i++)for(let y=-50+off;y<H;y+=50)cx.fillRect(i*lw-3,y,6,26);
+    obs.forEach(o=>em(o.k,o.l*lw+lw/2,o.y,o.k==="🪙"?30:40));
+    const prog=Math.min(1,t/dur);if(prog>.85)em("🏠",W/2,(prog-.85)/.15*(py-80),60);
+    cx.save();if(inv>0&&Math.floor(inv*10)%2)cx.globalAlpha=.4;em("🛵",lx*lw+lw/2,py,54);em("🍕",lx*lw+lw/2-14,py-26,22);cx.restore();
+    cx.fillStyle="#fff";cx.fillRect(10,10,W-20,16);cx.fillStyle=heat>60?"#ff7a3d":heat>30?"#ffcf3d":"#6ec8ff";cx.fillRect(12,12,(W-24)*heat/100,12);cx.font="bold 12px sans-serif";cx.fillStyle="#1d2340";cx.textAlign="center";cx.fillText(`🔥 Pizza heat ${Math.round(heat)}% · 🪙 ${coins}`,W/2,19);
+    cx.fillStyle="#ffffff55";cx.fillRect(10,30,(W-20)*prog,5);
+    if(t>=dur&&!done){em("🎉",W/2,H/2,70);finish();return}raf=requestAnimationFrame(frame)}
+  msg("🛵 Delivery time! Steer left and right!");raf=requestAnimationFrame(frame)}
+function endDay(){G.running=false;clearInterval(tickT);document.body.classList.remove("rush");const win=G.dayCoins>=G.goal;SV.day=win?G.day+1:G.day;SV.coins=win?G.coins:G.coins-G.dayCoins;saveSV();
   if(win&&G.day>=best.day){best={day:G.day,coins:G.coins};try{localStorage.setItem("pizzaBest",JSON.stringify(best))}catch(e){}}
-  $("endC").innerHTML=win?`<h2>🎉 Day ${G.day} done!</h2><div style="font-size:40px">⭐⭐⭐</div><p>You earned <b>${G.dayCoins}</b> coins today!</p><p>Tomorrow is busier${G.day===1||G.day===2?" and you unlock <b>new toppings</b> 🔓":""}!</p><button class="big" id="next">▶ Day ${G.day+1}</button>`
+  $("endC").innerHTML=win?`<h2>🎉 Day ${G.day} done!</h2><div style="font-size:40px">⭐⭐⭐</div><p>You earned <b>${G.dayCoins}</b> coins today!</p><p>Tomorrow is busier${G.day===1||G.day===2?" and you unlock <b>new toppings</b> 🔓":""}!</p>${shopHTML()}<button id="decEnd" style="background:#ffd0e6;width:100%">🏪 Decorate my shop</button><button class="big" id="next">▶ Day ${G.day+1}</button>`
    :`<h2>😅 Closing time!</h2><p>You earned <b>${G.dayCoins}</b> of <b>${G.goal}</b> coins.</p><p>So close! Try Day ${G.day} again?</p><button class="big" id="retry">🔄 Try again</button>`;
+  $("endC").onclick=e=>{const b=e.target.closest("[data-up]");if(!b)return;const u=UPS.find(x=>x[0]===b.dataset.up),lv=SV.ups[u[0]]||0,cost=u[3][lv];if(cost==null||G.coins<cost)return;G.coins-=cost;SV.ups[u[0]]=lv+1;SV.coins=G.coins;saveSV();const sh=b.closest(".card");const keep=$("next");const tmp=document.createElement("div");tmp.innerHTML=shopHTML();[...sh.querySelectorAll(".shopRow,.lbl")].forEach(x=>x.remove());keep.before(...tmp.childNodes);hud()};
   $("endS").hidden=false;
+  const de=$("decEnd");if(de)de.onclick=()=>{$("endS").hidden=true;openDecor("⬅ Back",()=>{$("endS").hidden=false;hud()})};
   const n=$("next"),r=$("retry");if(n)n.onclick=()=>{$("endS").hidden=true;go(G.day+1,G.coins)};if(r)r.onclick=()=>{$("endS").hidden=true;go(G.day,G.coins-G.dayCoins)};
 }
 function go(day,coins){custKey="";newDay(day,coins);renderCust();clearInterval(tickT);tickT=setInterval(tick,250)}
-$("startB").addEventListener("click",()=>{$("startS").hidden=true;go(1,0)});
+$("startB").addEventListener("click",()=>{$("startS").hidden=true;go(SV.day,SV.coins)});
 G={day:1,coins:0,dayCoins:0,left:90,goal:80,cust:[],pizza:new Set(),baked:false,baking:0};renderTops();renderPizza();renderCust();hud();
 }
 </script>

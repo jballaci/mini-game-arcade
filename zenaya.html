@@ -227,7 +227,7 @@ h1{font-size:34px;line-height:1.05;margin:8px 0 10px;text-align:center}
     <div id="moveBox"></div>
   </section>
   <div class="age" id="age"></div>
-  <button id="reset">Start again with a new alien</button>
+  <button id="reset" style="display:none" hidden>Start again with a new alien</button>
 </main>
 <script>
 {
@@ -455,7 +455,9 @@ if((st.zfam||0)<2){st.zfam=2;
 st.chars.forEach(c=>{["food","fun","energy","clean"].forEach(k=>c[k]=clamp(c[k]));if(c.coins===undefined)c.coins=30;if(!c.owned)c.owned=[]});
 if(st.all===undefined)st.all=true;
 if((st.zfam||0)<3){st.zfam=3;st.chars.forEach(c=>{if(c.role==="kid"&&c.name==="Zane"&&!st.chars.some(x=>x.name==="Zippy"))c.name="Zippy"})}
-const save=()=>{try{localStorage.setItem("vpet",JSON.stringify(st))}catch(e){}};
+const save=()=>{st.seen=Date.now();try{localStorage.setItem("vpet",JSON.stringify(st))}catch(e){}};
+const awakeMs=(a,b)=>Math.max(0,b-a);
+function thaw(){const now=Date.now(),gap=now-(st.seen||now);const night=gap>8000?gap-awakeMs(now-gap,now):0;if(night>0){if(st.egg&&st.egg>now-gap)st.egg+=night;if(st.born)st.born+=night;if(st.piggy&&st.piggy.t)st.piggy.t+=night}st.seen=now;try{localStorage.setItem("vpet",JSON.stringify(st))}catch(e){}} // games freeze while you're away
 
 const me=()=>st.chars.find(c=>c.role==="me");
 const partner=()=>st.chars.find(c=>c.role==="partner");
@@ -885,6 +887,7 @@ const TRIPS=[{id:"fair",at:"the space fair",n:"Space fair",e:"🎡",p:40,sc:"�
 find=(cat,id)=>(SHOP[cat]&&SHOP[cat].items.find(i=>i.id===id))||ALLOWN.find(i=>i.cat===cat&&i.id===id)||RARE.find(i=>i.cat===cat&&i.id===id);
 function exInit(){st.house=st.house||{};st.vehicles=st.vehicles||[];st.trophies=st.trophies||[];st.rare=st.rare||[];st.piggy=st.piggy||{bal:0,t:Date.now()}}
 exInit();
+thaw();setInterval(thaw,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)thaw()});
 function piggyTick(){const p=st.piggy,now=Date.now();if(p.bal>0){p.bal*=Math.pow(1.02,(now-p.t)/3600000)}p.t=now}
 let xtab="house";
 const XTABS=[["house","🏠 House"],["boxes","🎁 Mystery boxes"],["vehicles","🚀 Vehicles"],["trophies","💎 Super rich"],["trips","🎡 Days out"],["piggy","🏦 Piggy bank"]];
